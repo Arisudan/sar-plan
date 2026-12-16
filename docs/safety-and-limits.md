@@ -1,0 +1,34 @@
+# Safety and limits
+
+sar-plan produces a **proposal**. A qualified operator is responsible for every flight.
+
+## What the tool never does
+
+- Connect to, arm, configure or command any vehicle.
+- Check airspace, weather, terrain, obstacles or local regulations.
+
+## What the model assumes
+
+- Flat ground and constant altitude above the takeoff point.
+- Constant ground speed, no wind.
+- A pinhole camera with the sensor and lens you give it.
+- The first waypoint is a safe place to launch and recover.
+
+## What to check before any flight
+
+1. Open the plan in your ground station and inspect every waypoint on a real map.
+2. Compare the area with obstacles, trees, masts and people on the ground.
+3. Confirm legal permission and airspace for the area and altitude.
+4. Add your own takeoff, return-to-launch and failsafe settings. The `.plan` file has none.
+5. Add real margin to flight time. The estimate is a minimum, and the default 25 % reserve is a starting point.
+6. Test the aircraft and battery on the ground, with propellers off, before arming for flight.
+
+## Known gaps
+
+- No terrain following: over slopes the image footprint and overlap change.
+- No obstacle awareness.
+- Along-track overlap is not modelled.
+- Sorties are strips in line order, not compact blocks, so the aircraft may transit far from home.
+- The QGroundControl export has not been validated against every release.
+
+Report problems at https://github.com/Arisudan/sar-plan/issues.
