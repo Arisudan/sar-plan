@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from sarplan.planner import swath_width_m, sweep_lines, track_spacing_m
+from sweepsar.planner import swath_width_m, sweep_lines, track_spacing_m
 
 SQUARE = [(0, 0), (100, 0), (100, 100), (0, 100)]
 

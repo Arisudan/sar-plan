@@ -1,6 +1,6 @@
 # Safety and limits
 
-sar-plan produces a **proposal**. A qualified operator is responsible for every flight.
+sweepsar produces a **proposal**. A qualified operator is responsible for every flight.
 
 ## What the tool never does
 
@@ -31,4 +31,4 @@ sar-plan produces a **proposal**. A qualified operator is responsible for every 
 - Sorties are strips in line order, not compact blocks, so the aircraft may transit far from home.
 - The QGroundControl export has not been validated against every release.
 
-Report problems at https://github.com/Arisudan/sar-plan/issues.
+Report problems at https://github.com/Arisudan/sweepsar/issues.

@@ -3,8 +3,8 @@
 ## Install
 
 ```bash
-git clone https://github.com/Arisudan/sar-plan.git
-cd sar-plan
+git clone https://github.com/Arisudan/sweepsar.git
+cd sweepsar
 pip install -e .
 ```
 
@@ -19,7 +19,7 @@ and holes are ignored. See `examples/field.geojson` and `examples/field.kml`.
 ## 2. Plan
 
 ```bash
-sarplan plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
+sweepsar plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
     --geojson-out survey.geojson --plan-out survey.plan --svg-out survey.svg
 ```
 

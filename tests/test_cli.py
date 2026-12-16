@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from sarplan.cli import load_polygon, main
+from sweepsar.cli import load_polygon, main
 
 EXAMPLE = str(Path(__file__).parent.parent / "examples" / "field.geojson")
 

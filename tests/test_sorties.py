@@ -1,7 +1,7 @@
 import pytest
 
-from sarplan.geo import LocalFrame
-from sarplan.sorties import split_sorties
+from sweepsar.geo import LocalFrame
+from sweepsar.sorties import split_sorties
 
 F = LocalFrame((13.0, 80.0))
 

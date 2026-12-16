@@ -1,6 +1,6 @@
 # How it works
 
-All steps run offline in plain Python. Source: `sarplan/`.
+All steps run offline in plain Python. Source: `sweepsar/`.
 
 ## 1. Camera swath (`planner.swath_width_m`)
 
@@ -19,7 +19,7 @@ spacing = swath × (1 − side_overlap)
 ```
 
 With 70 % side overlap: 90 × 0.3 = **27 m**. Only side overlap is modelled. Overlap along the
-flight direction depends on the camera trigger interval, which sar-plan does not set.
+flight direction depends on the camera trigger interval, which sweepsar does not set.
 
 ## 3. Local frame (`geo.LocalFrame`)
 

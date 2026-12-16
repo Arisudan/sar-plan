@@ -1,4 +1,4 @@
-# sar-plan documentation
+# sweepsar documentation
 
 | Page | What it covers |
 | --- | --- |
@@ -6,4 +6,4 @@
 | [How it works](how-it-works.md) | The maths: camera swath, line spacing, sweep generation, time and battery estimates |
 | [Safety and limits](safety-and-limits.md) | What the planner does not know, and what you must check yourself |
 
-sar-plan is a **planning aid**. It never connects to or controls a vehicle.
+sweepsar is a **planning aid**. It never connects to or controls a vehicle.

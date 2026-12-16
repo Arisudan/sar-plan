@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sar-plan"
+name = "sweepsar"
 version = "0.1.0"
 description = "Search-and-rescue survey planner: lawn-mower coverage of an area, flight-time estimates and QGroundControl plan export"
 readme = "README.md"
@@ -15,10 +15,10 @@ dependencies = []
 dev = ["pytest>=7", "ruff>=0.5"]
 
 [project.scripts]
-sarplan = "sarplan.cli:main"
+sweepsar = "sweepsar.cli:main"
 
 [tool.setuptools]
-packages = ["sarplan"]
+packages = ["sweepsar"]
 
 [tool.ruff]
 line-length = 100
