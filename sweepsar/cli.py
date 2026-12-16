@@ -12,6 +12,7 @@ from pathlib import Path
 from .export import to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
+from .patterns import bounding_polygon, plan_expanding_square
 from .render import to_svg
 from .report import format_summary
 from .sorties import sorties_for
@@ -128,6 +129,35 @@ def cmd_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_latlon(text: str) -> LatLon:
+    try:
+        lat, lon = (float(v) for v in text.split(","))
+    except ValueError:
+        raise ValueError(f"expected LAT,LON such as 13.0827,80.2707, got {text!r}") from None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("latitude must be within -90..90 and longitude within -180..180")
+    return lat, lon
+
+
+def cmd_square(args: argparse.Namespace) -> int:
+    m = plan_expanding_square(
+        _parse_latlon(args.center), args.radius, args.altitude, args.speed, args.side_overlap,
+        args.heading, args.sensor_width, args.focal_length, args.endurance_min, args.reserve,
+        turn_time_s=args.turn_time, fixed_time_s=args.flight_overhead,
+    )
+    area = bounding_polygon(m)
+    if args.geojson_out:
+        with open(args.geojson_out, "w") as fh:
+            json.dump(to_geojson(m, area), fh, indent=2)
+    if args.svg_out:
+        Path(args.svg_out).write_text(to_svg(m, area))
+    if args.plan_out:
+        Path(args.plan_out).write_text(json.dumps(to_qgc_plan(m), indent=2))
+    print(format_summary(m))
+    print("pattern:      expanding square from the datum (first waypoint); get to the datum first")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sweepsar", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -155,6 +185,26 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")
     s.set_defaults(func=cmd_plan)
+    q = sub.add_parser("square", help="expanding-square search around a last-known point")
+    q.add_argument("--center", required=True, metavar="LAT,LON", help="datum: the last known point")
+    q.add_argument("--radius", type=float, required=True,
+                   help="half the side of the square to cover, in metres")
+    q.add_argument("--altitude", type=float, required=True, help="flight altitude in metres")
+    q.add_argument("--speed", type=float, required=True, help="ground speed in m/s")
+    q.add_argument("--side-overlap", type=float, default=0.7, help="overlap between tracks 0-1 (default 0.7)")
+    q.add_argument("--heading", type=float, default=0.0,
+                   help="direction of the first leg, degrees clockwise from north (default 0)")
+    q.add_argument("--sensor-width", type=float, default=13.2, help="sensor width in mm")
+    q.add_argument("--focal-length", type=float, default=8.8, help="focal length in mm")
+    q.add_argument("--endurance-min", type=float, help="battery endurance in minutes")
+    q.add_argument("--reserve", type=float, default=0.25, help="battery reserve fraction")
+    q.add_argument("--turn-time", type=float, default=0.0, metavar="SEC", help="seconds lost per turn")
+    q.add_argument("--flight-overhead", type=float, default=0.0, metavar="SEC",
+                   help="seconds per flight for takeoff, climb, descent and landing")
+    q.add_argument("--geojson-out", help="write area and path as GeoJSON")
+    q.add_argument("--svg-out", help="write an offline SVG preview")
+    q.add_argument("--plan-out", help="write a QGroundControl .plan file")
+    q.set_defaults(func=cmd_square)
     args = p.parse_args(argv)
     try:
         return args.func(args)

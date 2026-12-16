@@ -23,6 +23,12 @@ sweepsar produces a **proposal**. A qualified operator is responsible for every 
 5. Add real margin to flight time. The estimate is a minimum, and the default 25 % reserve is a starting point.
 6. Test the aircraft and battery on the ground, with propellers off, before arming for flight.
 
+## Expanding-square pattern
+
+The pattern starts at the point you give. SweepSAR does not know whether that point is safe to fly over, and the
+pattern ignores keep-out zones, terrain and obstacles. Check the whole square on a map before flying it. It is a
+single flight and is not split by battery: if it does not fit, reduce `--radius`.
+
 ## Time estimates
 
 The default flight time is a lower bound. `--turn-time` and `--flight-overhead` let you add what you have measured

@@ -60,6 +60,7 @@ nothing but Python.
 - **Battery-aware**: path length, a lower-bound flight time (optionally with turn and takeoff/landing allowances) and a battery check with a reserve.
 - **Keep-out zones**: lakes, buildings or no-fly areas (holes in the polygon, or separate files) are
   never entered; lines and transits route around them with a safety margin.
+- **Expanding-square search**: `sweepsar square` plans the pattern around a last-known point.
 - **Sorties**: long surveys are split into battery-sized flights that each return to launch.
 - **Desktop app (Linux)**: open or draw an area, tune parameters, see the plan and export, all offline.
 - **Inputs**: GeoJSON and KML (for example drawn in Google Earth).
@@ -152,6 +153,20 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
 
 Tip: lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the total path can be longer. Try two or three headings and compare.
+
+### Expanding-square search
+
+When the subject was last seen at a known point, fly outwards from it instead of mowing a field:
+
+```bash
+sweepsar square --center 13.0827,80.2707 --radius 100 --altitude 50 --speed 8 --endurance-min 15
+```
+
+`--radius` is half the side of the square to cover. Legs grow 1, 1, 2, 2, 3, 3... times the camera track
+spacing, turning right each time, so neighbouring tracks keep the overlap you ask for. It accepts the camera,
+battery, `--heading` (direction of the first leg), `--turn-time`, `--flight-overhead` and output options of
+`plan`. The first waypoint is the datum itself, so get there first. The pattern is one continuous flight and is
+not split into sorties.
 
 ## Output formats
 
