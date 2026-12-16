@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- README platform table and Windows/macOS roadmap items.
 - Published on PyPI: `pip install sweepsar` (since 0.3.1).
 - `sweepsar square`: expanding-square search around a last-known point (`sweepsar/patterns.py`).
 - README: a short screen recording of the desktop app (`docs/assets/demo.gif`).
