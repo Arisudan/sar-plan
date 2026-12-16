@@ -10,6 +10,7 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 
 [![CI](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml/badge.svg)](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Arisudan/sweepsar)](https://github.com/Arisudan/sweepsar/releases)
+[![PyPI](https://img.shields.io/pypi/v/sweepsar)](https://pypi.org/project/sweepsar/)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://github.com/Arisudan/sweepsar/blob/main/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/Arisudan/sweepsar/blob/main/LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](https://github.com/Arisudan/sweepsar/blob/main/pyproject.toml)
@@ -68,6 +69,13 @@ nothing but Python.
 - **Zero dependencies**, Python 3.9+, fully tested and linted in CI.
 
 ## Quick start
+
+```bash
+pip install sweepsar
+sweepsar plan --help
+```
+
+To try the bundled example areas, install from a clone instead:
 
 ```bash
 git clone https://github.com/Arisudan/sweepsar.git
