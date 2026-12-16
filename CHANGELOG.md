@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+- Renamed the project, Python package and CLI from `sar-plan` / `sarplan` to `sweepsar`.
+
+### Added
+- Contributing guide, code of conduct, security policy, issue and PR templates.
+
+## [0.1.0] - 2026-12-16
+
+### Added
+- Lawn-mower coverage of a GeoJSON or KML polygon at any heading, including concave areas.
+- Camera swath and line-spacing maths from altitude, sensor width, focal length and side overlap.
+- Path length, lower-bound flight time and a battery check with a reserve.
+- Splitting long surveys into battery-sized sorties with numbered plan files.
+- Export to GeoJSON, a minimal QGroundControl `.plan` (waypoints only) and an offline SVG preview.
+- `docs/` with a user guide, the maths and safety notes.
+
+[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Arisudan/sweepsar/releases/tag/v0.1.0

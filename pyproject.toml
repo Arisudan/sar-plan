@@ -9,7 +9,23 @@ description = "Search-and-rescue survey planner: lawn-mower coverage of an area,
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "Arisudan" }]
+keywords = ["drone", "uav", "search-and-rescue", "survey", "mission-planning", "geojson", "kml"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: GIS",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Arisudan/sweepsar"
+Issues = "https://github.com/Arisudan/sweepsar/issues"
+Changelog = "https://github.com/Arisudan/sweepsar/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.5"]
