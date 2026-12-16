@@ -32,6 +32,10 @@ battery:      OK (usable 15.0 min)
 - Camera defaults are a 1" sensor (13.2 mm) with an 8.8 mm lens. Override with `--sensor-width` and `--focal-length`.
 - `--heading` sets the flight-line direction (degrees clockwise from north); `--side-overlap` defaults to 0.7.
 - `--endurance-min` checks the flight against a battery, holding back `--reserve` (default 25 %).
+- The area can be a GeoJSON or KML file (e.g. exported from Google Earth).
+- If the survey does not fit one battery, the CLI lists the sorties needed. Each returns to the first
+  waypoint, and `--plan-out survey.plan` then writes `survey_1.plan`, `survey_2.plan`, and so on.
+- `--svg-out survey.svg` writes an offline preview (area, path, start/end, scale bar), no internet needed.
 - `survey.geojson` can be opened in any GIS or geojson.io. `survey.plan` is a minimal
   QGroundControl plan that holds only the survey waypoints: add takeoff, return-to-launch and
   failsafes yourself and check the plan in the ground station before any flight.
@@ -45,7 +49,7 @@ battery:      OK (usable 15.0 min)
 
 ## Roadmap
 
-Terrain-aware altitude, multi-battery splitting of large areas, KML input, a small web map.
+Terrain-aware altitude, smarter splitting of large areas into compact blocks, an interactive web map.
 
 ## Development
 

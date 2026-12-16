@@ -12,6 +12,7 @@ from pathlib import Path
 from .export import to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
+from .render import to_svg
 from .sorties import split_sorties
 
 
@@ -74,6 +75,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
     if args.geojson_out:
         with open(args.geojson_out, "w") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
+    if args.svg_out:
+        Path(args.svg_out).write_text(to_svg(m, area))
     sorties = None
     if m.usable_endurance_s is not None:
         sorties = split_sorties(m.waypoints, m.speed_ms, m.usable_endurance_s)
@@ -109,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--endurance-min", type=float, help="battery endurance in minutes")
     s.add_argument("--reserve", type=float, default=0.25, help="battery reserve fraction")
     s.add_argument("--geojson-out", help="write area and path as GeoJSON")
+    s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")
     s.set_defaults(func=cmd_plan)
     args = p.parse_args(argv)
