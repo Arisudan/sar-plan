@@ -47,3 +47,23 @@ def test_subcommand_required():
     with pytest.raises(SystemExit) as exc:
         main([])
     assert exc.value.code == 2
+
+
+def test_short_battery_splits_into_numbered_plan_files(tmp_path, capsys):
+    plan = tmp_path / "s.plan"
+    assert main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "2",
+                 "--plan-out", str(plan)]) == 0
+    out = capsys.readouterr().out
+    files = sorted(p.name for p in tmp_path.glob("s_*.plan"))
+    assert "sorties:" in out
+    assert len(files) > 1 and files[0] == "s_1.plan"
+    assert not plan.exists()
+    assert json.loads((tmp_path / files[0]).read_text())["fileType"] == "Plan"
+
+
+def test_one_sortie_writes_the_plain_plan_file(tmp_path, capsys):
+    plan = tmp_path / "s.plan"
+    main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "20",
+          "--plan-out", str(plan)])
+    assert "sorties:      1" in capsys.readouterr().out
+    assert plan.exists()
