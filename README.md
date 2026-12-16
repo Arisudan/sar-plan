@@ -201,12 +201,17 @@ packaging/      Linux launcher entry, icon and .deb build script
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md), then pick an issue or open one first for anything large.
+Contributions of every size are welcome, from typo fixes to new planner features.
+
+- **New here?** Pick a [good first issue](https://github.com/Arisudan/sweepsar/labels/good%20first%20issue). Each one lists the files to touch and the acceptance criteria.
+- **Want a bigger challenge?** See [help wanted](https://github.com/Arisudan/sweepsar/labels/help%20wanted).
+- **Questions or ideas?** Start a [discussion](https://github.com/Arisudan/sweepsar/discussions).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q
+ruff check . && xvfb-run -a pytest -q
 ```
 
 If SweepSAR is useful to you, a star helps other people find it.
