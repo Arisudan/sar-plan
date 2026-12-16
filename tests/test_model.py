@@ -75,3 +75,21 @@ def test_exports_number_plans_per_sortie(tmp_path):
 def test_export_without_plan_raises(tmp_path):
     with pytest.raises(ValueError, match="plan a survey first"):
         PlannerModel().export_geojson(str(tmp_path / "x.geojson"))
+
+
+def test_keepouts_flow_through_the_model():
+    from sweepsar.model import PlannerModel
+
+    m = PlannerModel()
+    m.load_area("examples/field_with_keepouts.geojson")
+    assert len(m.holes) == 2
+    m.params.endurance_min = 6
+    assert m.compute() and m.plan.holes and m.sorties
+    assert "keep-out" in m.summary()
+    m.clear_keepouts()
+    assert m.holes == [] and m.plan is None
+    m.set_area(m.area)
+    m.add_keepout([(13.0007, 80.0007), (13.0007, 80.0011), (13.0011, 80.0011)])
+    assert len(m.holes) == 1
+    with pytest.raises(ValueError):
+        m.add_keepout([(13.0, 80.0), (13.1, 80.1)])

@@ -17,7 +17,7 @@ from .render import PALETTE
 from .viewport import Viewport
 
 BG, PANEL, GRID, INK, MUTED = "#0b1220", "#111a2e", "#1e2b47", "#e2e8f0", "#94a3b8"
-ACCENT, TEAL = "#fbbf24", "#5eead4"
+ACCENT, TEAL, KEEPOUT = "#fbbf24", "#5eead4", "#fb7185"
 DEFAULT_CENTRE = (13.0827, 80.2707)
 
 SAFETY = "Planning only. SweepSAR never connects to or controls a vehicle. Review every plan."
@@ -31,6 +31,7 @@ FIELDS = [
     ("Focal length (mm)", "focal_length_mm", "8.8"),
     ("Battery endurance (min)", "endurance_min", ""),
     ("Battery reserve (0-0.9)", "reserve_fraction", "0.25"),
+    ("Keep-out margin (m)", "keepout_buffer_m", "5"),
 ]
 
 
@@ -53,6 +54,7 @@ class App(tk.Tk):
         self.frame_geo = LocalFrame(DEFAULT_CENTRE)
         self.view = Viewport(scale=0.5)
         self.draw_mode = False
+        self.draw_kind = "area"  # or "keepout"
         self.draft: list[tuple[float, float]] = []
         self._pan_last: tuple[int, int] | None = None
         self.vars: dict[str, tk.StringVar] = {}
@@ -115,7 +117,11 @@ class App(tk.Tk):
         ttk.Button(row, text="Open area", command=self.open_area).pack(side="left", expand=True, fill="x")
         self.draw_btn = ttk.Button(row, text="Draw area", command=self.toggle_draw)
         self.draw_btn.pack(side="left", expand=True, fill="x", padx=(6, 0))
-        ttk.Button(side, text="Clear area", command=self.clear_area).pack(fill="x", pady=(0, 8))
+        row2 = ttk.Frame(side)
+        row2.pack(fill="x", pady=(0, 8))
+        ttk.Button(row2, text="Clear area", command=self.clear_area).pack(side="left", expand=True, fill="x")
+        self.keepout_btn = ttk.Button(row2, text="Draw keep-out", command=self.toggle_keepout)
+        self.keepout_btn.pack(side="left", expand=True, fill="x", padx=(6, 0))
 
         centre = ttk.Frame(side)
         centre.pack(fill="x", pady=(0, 8))
@@ -176,7 +182,7 @@ class App(tk.Tk):
         p = self.model.params
         try:
             for key in ("altitude_m", "speed_ms", "side_overlap", "heading_deg",
-                        "sensor_width_mm", "focal_length_mm", "reserve_fraction"):
+                        "sensor_width_mm", "focal_length_mm", "reserve_fraction", "keepout_buffer_m"):
                 setattr(p, key, float(self.vars[key].get()))
             e = self.vars["endurance_min"].get().strip()
             p.endurance_min = float(e) if e else None
@@ -196,7 +202,8 @@ class App(tk.Tk):
         self._set_summary(self.model.summary())
         if ok and self.model.plan:
             n = len(self.model.sorties or [1])
-            self.status.set(f"Planned {self.model.plan.line_count} lines in {n} sortie(s).")
+            zones = f", avoiding {len(self.model.holes)} keep-out zone(s)" if self.model.holes else ""
+            self.status.set(f"Planned {self.model.plan.line_count} lines in {n} sortie(s){zones}.")
         else:
             self.status.set("Could not plan: see the message on the left.")
         self.redraw()
@@ -243,28 +250,53 @@ class App(tk.Tk):
             return
         self.model.set_area([])
         self.view = Viewport(scale=0.5, width=self.view.width, height=self.view.height)
+        self.draw_kind = "area"
         self.draw_mode, self.draft = True, []
         self.draw_btn.config(text="Finish area")
         self.status.set("Click corners. Double-click, right-click or press Finish to close the area. Esc cancels.")
         self.redraw()
 
-    def finish_draw(self) -> None:
-        if not self.draw_mode:
+    def toggle_keepout(self) -> None:
+        """Draw a keep-out zone inside the current area (a no-fly zone, lake, building...)."""
+        if self.draw_mode:
+            self.finish_draw()
             return
+        if len(self.model.area) < 3:
+            self.status.set("Draw or open a search area before adding keep-out zones.")
+            return
+        self.draw_kind = "keepout"
+        self.draw_mode, self.draft = True, []
+        self.keepout_btn.config(text="Finish keep-out")
+        self.status.set("Click the corners of the zone to avoid. Double-click, right-click or press Finish to close it. Esc cancels.")
+        self.redraw()
+
+    def _end_draw(self) -> list[tuple[float, float]]:
         corners = list(self.draft)
         self.draw_mode, self.draft = False, []
         self.draw_btn.config(text="Draw area")
+        self.keepout_btn.config(text="Draw keep-out")
+        return corners
+
+    def finish_draw(self) -> None:
+        if not self.draw_mode:
+            return
+        kind = self.draw_kind
+        corners = self._end_draw()
         if len(corners) < 3:
-            self.status.set("An area needs at least 3 corners.")
+            self.status.set("A keep-out zone needs at least 3 corners." if kind == "keepout"
+                            else "An area needs at least 3 corners.")
             self.redraw()
             return
-        self.model.set_area([self.frame_geo.to_latlon(x, y) for x, y in corners])
+        latlon = [self.frame_geo.to_latlon(x, y) for x, y in corners]
+        if kind == "keepout":
+            self.model.add_keepout(latlon)
+        else:
+            self.model.set_area(latlon)
         self.plan()
 
     def cancel_draw(self) -> None:
         if self.draw_mode:
-            self.draw_mode, self.draft = False, []
-            self.draw_btn.config(text="Draw area")
+            self._end_draw()
             self.status.set("Drawing cancelled.")
             self.redraw()
 
@@ -352,6 +384,13 @@ class App(tk.Tk):
         if len(area) >= 3:
             flat = [q for p in area for q in v.to_canvas(*p)]
             c.create_polygon(flat, fill="#12383b", outline=TEAL, width=2)
+        plan = self.model.plan
+        for i, ring in enumerate(self.model.holes):
+            flat = [q for p in ring for q in v.to_canvas(*self.frame_geo.to_xy(*p))]
+            if plan and i < len(plan.holes_buffered):
+                grown = [q for p in plan.holes_buffered[i] for q in v.to_canvas(*self.frame_geo.to_xy(*p))]
+                c.create_polygon(grown, fill="", outline=KEEPOUT, dash=(4, 4))
+            c.create_polygon(flat, fill="#3b1d2c", outline=KEEPOUT, width=2)
         if self.draft:
             pts = [q for p in self.draft for q in v.to_canvas(*p)]
             if len(self.draft) > 1:
@@ -360,7 +399,6 @@ class App(tk.Tk):
                 x, y = v.to_canvas(*p)
                 c.create_oval(x - 4, y - 4, x + 4, y + 4, fill=TEAL, outline=BG)
 
-        plan = self.model.plan
         if plan:
             groups = [s.waypoints for s in self.model.sorties] if self.model.sorties and len(self.model.sorties) > 1 \
                 else [plan.waypoints]

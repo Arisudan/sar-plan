@@ -26,7 +26,10 @@ sweepsar produces a **proposal**. A qualified operator is responsible for every 
 ## Known gaps
 
 - No terrain following: over slopes the image footprint and overlap change.
-- No obstacle awareness.
+- No obstacle awareness. Keep-out zones are only the ones you supply, and the tool does not know about airspace, terrain or buildings itself.
+- Keep-out zones are **not** exported as a geofence. The `.plan` contains waypoints only, so the zones are not enforced in flight.
+- The transit from launch to the first line of each sortie, and back, is routed around zones and counted in the time, but it is not part of the exported waypoints. Plan that leg yourself, clear of the zones.
+- The safety margin around a zone is approximate for strongly concave zones.
 - Along-track overlap is not modelled.
 - Sorties are strips in line order, not compact blocks, so the aircraft may transit far from home.
 - The QGroundControl export has not been validated against every release.

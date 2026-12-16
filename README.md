@@ -54,6 +54,8 @@ nothing but Python.
   including concave areas.
 - **Camera-aware spacing**: swath width and line spacing from altitude, sensor, lens and overlap.
 - **Battery-aware**: path length, a lower-bound flight time and a battery check with a reserve.
+- **Keep-out zones**: lakes, buildings or no-fly areas (holes in the polygon, or separate files) are
+  never entered; lines and transits route around them with a safety margin.
 - **Sorties**: long surveys are split into battery-sized flights that each return to launch.
 - **Desktop app (Linux)**: open or draw an area, tune parameters, see the plan and export, all offline.
 - **Inputs**: GeoJSON and KML (for example drawn in Google Earth).
@@ -84,6 +86,7 @@ sweepsar-gui
 - **Open area** loads GeoJSON or KML, or **Draw area** lets you click the corners on a metre grid
   (set the canvas centre latitude and longitude first).
 - Change altitude, speed, overlap, heading, camera and battery, then press **Plan survey**.
+- **Draw keep-out** adds a zone to avoid inside the area (the dashed outline is its safety margin).
 - Scroll to zoom, middle-drag to pan. **File > Export** writes GeoJSON, `.plan` and SVG.
 - The app plans only. It never connects to or controls a vehicle.
 
@@ -137,6 +140,8 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--sensor-width`, `--focal-length` | Camera in mm | `13.2`, `8.8` |
 | `--endurance-min` | Battery endurance in minutes (enables battery check and sorties) | off |
 | `--reserve` | Fraction of the battery held back | `0.25` |
+| `--keepout FILE` | GeoJSON/KML whose polygons are keep-out zones (repeatable); holes in the area file count too | none |
+| `--keepout-buffer` | Safety margin around keep-out zones, metres | `5` |
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
 
 Tip: lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the total path can be longer. Try two or three headings and compare.
@@ -163,7 +168,7 @@ The full derivation is in [docs/how-it-works.md](docs/how-it-works.md).
 ## Limitations
 
 - Flat terrain, constant altitude and speed, no wind. Flight time is a **lower bound**.
-- No terrain following, obstacle or airspace awareness.
+- No terrain following. Keep-out zones are only what you draw or import: the tool has no obstacle or airspace data.
 - On concave areas the path crosses outside the area between segments (visible in the picture).
 - Only side overlap is modelled, not overlap along the flight direction.
 - The `.plan` export is minimal and has not been validated against every QGroundControl version.
