@@ -11,6 +11,14 @@ are welcome: bug reports, docs, tests, features.
 - Open an issue before starting anything large, so we can agree on the approach.
 - Be kind. See the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Finding something to work on
+
+- [Good first issues](https://github.com/Arisudan/sweepsar/labels/good%20first%20issue): small, well-scoped, with pointers to the files involved.
+- [Help wanted](https://github.com/Arisudan/sweepsar/labels/help%20wanted): larger pieces where we would love a hand.
+- [Discussions](https://github.com/Arisudan/sweepsar/discussions): questions, ideas, and sharing how you use SweepSAR.
+
+Comment on an issue before starting so two people do not do the same work.
+
 ## Development setup
 
 ```bash
@@ -18,7 +26,7 @@ git clone https://github.com/Arisudan/sweepsar.git
 cd sweepsar
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-ruff check . && pytest -q
+ruff check . && xvfb-run -a pytest -q   # xvfb is only needed for the desktop-app tests
 ```
 
 Python 3.9 or newer is supported, so avoid syntax newer than 3.9 at runtime.

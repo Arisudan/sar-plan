@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Changed
 - Renamed the project, Python package and CLI from `sar-plan` / `sarplan` to `sweepsar`.
 
@@ -25,5 +27,6 @@ All notable changes are documented here. The format follows
 - Export to GeoJSON, a minimal QGroundControl `.plan` (waypoints only) and an offline SVG preview.
 - `docs/` with a user guide, the maths and safety notes.
 
-[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Arisudan/sweepsar/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Arisudan/sweepsar/releases/tag/v0.1.0
