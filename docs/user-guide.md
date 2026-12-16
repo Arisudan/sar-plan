@@ -34,7 +34,7 @@ sweepsar plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20
 | `--reserve` | Fraction of the battery held back | 0.25 |
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
 
-Choose `--heading` along the **long side** of the area: fewer, longer lines means fewer turns.
+Lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the extra transit across notches can make the total path longer. Try two or three headings and compare (on the bundled `flood_plain.geojson`, heading 0 gives 7.13 km and heading 90 gives 8.63 km).
 
 ## 3. Read the result
 
