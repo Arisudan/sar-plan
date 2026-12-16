@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="SweepSAR logo" width="120">
+
 # SweepSAR
 
 **Plan search-and-rescue drone surveys in seconds, offline, with no dependencies.**
@@ -12,7 +14,7 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](pyproject.toml)
 
-<img src="docs/assets/preview.svg" alt="Survey preview: a concave search area covered by alternating flight lines, green start and red end markers" width="720">
+<img src="docs/assets/preview.svg" alt="SweepSAR survey preview: a concave search area covered by flight lines, one colour per battery sortie, with start and end markers, scale bar and north arrow" width="820">
 
 </div>
 

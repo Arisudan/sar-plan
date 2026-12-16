@@ -75,11 +75,11 @@ def cmd_plan(args: argparse.Namespace) -> int:
     if args.geojson_out:
         with open(args.geojson_out, "w") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
-    if args.svg_out:
-        Path(args.svg_out).write_text(to_svg(m, area))
     sorties = None
     if m.usable_endurance_s is not None:
         sorties = split_sorties(m.waypoints, m.speed_ms, m.usable_endurance_s)
+    if args.svg_out:
+        Path(args.svg_out).write_text(to_svg(m, area, sorties))
     if args.plan_out:
         out = Path(args.plan_out)
         if sorties and len(sorties) > 1:
