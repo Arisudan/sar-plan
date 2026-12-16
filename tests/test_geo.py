@@ -1,6 +1,6 @@
 import pytest
 
-from sarplan.geo import LocalFrame, haversine_m, polygon_area_m2
+from sweepsar.geo import LocalFrame, haversine_m, polygon_area_m2
 
 
 def test_haversine_one_degree_of_latitude():

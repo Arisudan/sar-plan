@@ -1,4 +1,4 @@
-"""Command line entry point: `sarplan plan AREA.geojson --altitude 60 --speed 8`."""
+"""Command line entry point: `sweepsar plan AREA.geojson --altitude 60 --speed 8`."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="sarplan", description=__doc__)
+    p = argparse.ArgumentParser(prog="sweepsar", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("plan", help="plan a lawn-mower survey of a GeoJSON polygon")
     s.add_argument("area", help="GeoJSON or KML file containing the search-area Polygon")

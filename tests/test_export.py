@@ -1,8 +1,8 @@
 import json
 
-from sarplan.export import to_geojson, to_qgc_plan
-from sarplan.geo import LocalFrame
-from sarplan.mission import plan_survey
+from sweepsar.export import to_geojson, to_qgc_plan
+from sweepsar.geo import LocalFrame
+from sweepsar.mission import plan_survey
 
 
 def _plan():

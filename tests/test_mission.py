@@ -1,7 +1,7 @@
 import pytest
 
-from sarplan.geo import LocalFrame
-from sarplan.mission import plan_survey
+from sweepsar.geo import LocalFrame
+from sweepsar.mission import plan_survey
 
 
 def square(side_m=200.0):

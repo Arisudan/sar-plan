@@ -1,10 +1,10 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from sarplan.cli import main
-from sarplan.geo import LocalFrame
-from sarplan.mission import plan_survey
-from sarplan.render import to_svg
+from sweepsar.cli import main
+from sweepsar.geo import LocalFrame
+from sweepsar.mission import plan_survey
+from sweepsar.render import to_svg
 
 
 def _plan():

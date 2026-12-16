@@ -1,23 +1,23 @@
-# sar-plan
+# sweepsar
 
 Search-and-rescue **survey planner**. Give it an area, get back a lawn-mower coverage path,
 a flight-time estimate and a plan file you can inspect in a ground-station app.
 
-> **Planning only.** sar-plan never connects to, arms, or controls a vehicle. Review every
+> **Planning only.** sweepsar never connects to, arms, or controls a vehicle. Review every
 > plan yourself, respect local drone regulations and fly only with qualified operators.
 
 ## Why
 
 After floods, earthquakes or a missing-person report, teams often need an aerial survey of a
 defined area quickly. Working out flight-line spacing, path length and whether one battery is
-enough is tedious and easy to get wrong in the field. sar-plan does that arithmetic from a
+enough is tedious and easy to get wrong in the field. sweepsar does that arithmetic from a
 GeoJSON polygon, with no dependencies and no internet connection.
 
 ## Usage
 
 ```bash
 pip install -e .
-sarplan plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
+sweepsar plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
     --geojson-out survey.geojson --plan-out survey.plan
 ```
 
