@@ -6,11 +6,46 @@ a flight-time estimate and a plan file you can inspect in a ground-station app.
 > **Planning only.** sar-plan never connects to, arms, or controls a vehicle. Review every
 > plan yourself, respect local drone regulations and fly only with qualified operators.
 
-## Status
+## Why
 
-Early development. Implemented so far: geodesy helpers (distances, local metric frame, polygon area).
-Planned: sweep-line generation, camera/overlap maths, battery check, GeoJSON and QGroundControl
-`.plan` export, CLI.
+After floods, earthquakes or a missing-person report, teams often need an aerial survey of a
+defined area quickly. Working out flight-line spacing, path length and whether one battery is
+enough is tedious and easy to get wrong in the field. sar-plan does that arithmetic from a
+GeoJSON polygon, with no dependencies and no internet connection.
+
+## Usage
+
+```bash
+pip install -e .
+sarplan plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
+    --geojson-out survey.geojson --plan-out survey.plan
+```
+
+```text
+area:         4.00 ha
+flight lines: 8 (spacing 27.0 m, swath 90.0 m)
+path length:  1.78 km
+flight time:  3.0 min (lower bound: no turns, climb or wind)
+battery:      OK (usable 15.0 min)
+```
+
+- Camera defaults are a 1" sensor (13.2 mm) with an 8.8 mm lens. Override with `--sensor-width` and `--focal-length`.
+- `--heading` sets the flight-line direction (degrees clockwise from north); `--side-overlap` defaults to 0.7.
+- `--endurance-min` checks the flight against a battery, holding back `--reserve` (default 25 %).
+- `survey.geojson` can be opened in any GIS or geojson.io. `survey.plan` is a minimal
+  QGroundControl plan that holds only the survey waypoints: add takeoff, return-to-launch and
+  failsafes yourself and check the plan in the ground station before any flight.
+
+## Limits
+
+- Flight time is path length divided by speed: no turns, climb, wind or battery ageing.
+- Flat-terrain model: no terrain following or obstacle awareness.
+- The `.plan` export has not been tested against every QGroundControl version.
+- Planning only: no vehicle connection, arming or control.
+
+## Roadmap
+
+Terrain-aware altitude, multi-battery splitting of large areas, KML input, a small web map.
 
 ## Development
 
