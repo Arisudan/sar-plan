@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- README: a short screen recording of the desktop app (`docs/assets/demo.gif`).
+
 ## [0.3.1] - 2026-12-16
 
 ### Added

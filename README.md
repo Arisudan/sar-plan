@@ -14,6 +14,10 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/Arisudan/sweepsar/blob/main/LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](https://github.com/Arisudan/sweepsar/blob/main/pyproject.toml)
 
+<img src="https://raw.githubusercontent.com/Arisudan/sweepsar/main/docs/assets/demo.gif" alt="Screen recording of the SweepSAR desktop app: draw a search area, add a keep-out zone, plan the survey, split it into sorties and export" width="820">
+
+<sub>Draw an area, add a keep-out zone, plan, split into sorties, export. Recorded in the real app.</sub>
+
 <img src="https://raw.githubusercontent.com/Arisudan/sweepsar/main/docs/assets/preview.png" alt="SweepSAR survey preview: a concave search area covered by flight lines, one colour per battery sortie, with start and end markers, scale bar and north arrow" width="820">
 
 </div>
