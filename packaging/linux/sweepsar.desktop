@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SweepSAR
+GenericName=Survey Planner
+Comment=Plan search-and-rescue drone surveys (planning only, never controls a vehicle)
+Exec=sweepsar-gui
+Icon=sweepsar
+Terminal=false
+Categories=Science;Geoscience;
+Keywords=drone;uav;survey;search;rescue;planner;geojson;kml;
+StartupNotify=true

@@ -87,7 +87,17 @@ sweepsar-gui
 - Scroll to zoom, middle-drag to pan. **File > Export** writes GeoJSON, `.plan` and SVG.
 - The app plans only. It never connects to or controls a vehicle.
 
-A Debian/Ubuntu `.deb` package with a launcher entry is planned.
+### Install the Debian/Ubuntu package
+
+Each [release](https://github.com/Arisudan/sweepsar/releases) includes a `.deb` with a launcher
+entry and icon:
+
+```bash
+sudo apt install ./sweepsar_<version>_all.deb
+```
+
+Then start **SweepSAR** from your applications menu, or run `sweepsar-gui`. You can also build the
+package yourself with `packaging/linux/build-deb.sh`. Only Linux is supported for now.
 
 ## Example
 
@@ -186,6 +196,7 @@ sweepsar/
 tests/          pytest suite (runs in CI on Python 3.9, 3.12 and 3.13)
 examples/       sample areas in GeoJSON and KML
 docs/           user guide, maths and safety notes
+packaging/      Linux launcher entry, icon and .deb build script
 ```
 
 ## Contributing

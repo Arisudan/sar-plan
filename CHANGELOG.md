@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows
 
 ### Added
 - Linux desktop app `sweepsar-gui` (Tk, no extra dependencies): open or draw an area, plan, preview, export.
+- Debian/Ubuntu `.deb` package (`packaging/linux/build-deb.sh`) with launcher entry and icon, attached to releases by CI.
 - Original logo and a redesigned dark-theme SVG preview with one colour per sortie.
 - Contributing guide, code of conduct, security policy, issue and PR templates.
 

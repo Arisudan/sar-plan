@@ -1,0 +1,20 @@
+name: Release package
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - run: packaging/linux/build-deb.sh dist
+      - run: gh release upload "${{ github.event.release.tag_name }}" dist/*.deb --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
