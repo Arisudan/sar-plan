@@ -27,6 +27,7 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 - [Why SweepSAR](#why-sweepsar)
 - [Features](#features)
 - [Quick start](#quick-start)
+- [Desktop app (Linux)](#desktop-app-linux)
 - [Example](#example)
 - [Command reference](#command-reference)
 - [Output formats](#output-formats)
@@ -54,6 +55,7 @@ nothing but Python.
 - **Camera-aware spacing**: swath width and line spacing from altitude, sensor, lens and overlap.
 - **Battery-aware**: path length, a lower-bound flight time and a battery check with a reserve.
 - **Sorties**: long surveys are split into battery-sized flights that each return to launch.
+- **Desktop app (Linux)**: open or draw an area, tune parameters, see the plan and export, all offline.
 - **Inputs**: GeoJSON and KML (for example drawn in Google Earth).
 - **Outputs**: GeoJSON, a minimal QGroundControl `.plan`, and an offline SVG preview.
 - **Zero dependencies**, Python 3.9+, fully tested and linted in CI.
@@ -66,6 +68,26 @@ cd sweepsar
 pip install .
 sweepsar plan examples/field.geojson --altitude 60 --speed 10
 ```
+
+## Desktop app (Linux)
+
+SweepSAR also ships a desktop app, in the spirit of ground-control software, for Linux. It needs
+only Python with Tk (on Debian/Ubuntu: `sudo apt install python3-tk`).
+
+```bash
+pip install .
+sweepsar-gui
+```
+
+<img src="docs/assets/app.png" alt="The SweepSAR desktop app showing a flood-plain area covered by three colour-coded sorties, with the parameter panel and summary on the left" width="820">
+
+- **Open area** loads GeoJSON or KML, or **Draw area** lets you click the corners on a metre grid
+  (set the canvas centre latitude and longitude first).
+- Change altitude, speed, overlap, heading, camera and battery, then press **Plan survey**.
+- Scroll to zoom, middle-drag to pan. **File > Export** writes GeoJSON, `.plan` and SVG.
+- The app plans only. It never connects to or controls a vehicle.
+
+A Debian/Ubuntu `.deb` package with a launcher entry is planned.
 
 ## Example
 
@@ -157,6 +179,10 @@ sweepsar/
   export.py     GeoJSON and QGroundControl plan export
   render.py     offline SVG preview
   cli.py        the `sweepsar` command
+  gui.py        the `sweepsar-gui` desktop app (Tk)
+  model.py      GUI-independent planner state and exports
+  viewport.py   world/canvas coordinate maths
+  report.py     plain-text summary shared by CLI and app
 tests/          pytest suite (runs in CI on Python 3.9, 3.12 and 3.13)
 examples/       sample areas in GeoJSON and KML
 docs/           user guide, maths and safety notes

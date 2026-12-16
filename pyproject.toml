@@ -33,8 +33,18 @@ dev = ["pytest>=7", "ruff>=0.5"]
 [project.scripts]
 sweepsar = "sweepsar.cli:main"
 
+[project.gui-scripts]
+sweepsar-gui = "sweepsar.gui:main"
+
 [tool.setuptools]
 packages = ["sweepsar"]
+
+[tool.setuptools.package-data]
+sweepsar = ["assets/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
