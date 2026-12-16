@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
 ### Added
 - Keep-out zones: holes in the area polygon (GeoJSON inner rings, KML `innerBoundaryIs`), separate
   `--keepout FILE` polygons and `--keepout-buffer` safety margin. Flight lines never enter a zone,
@@ -41,6 +43,7 @@ All notable changes are documented here. The format follows
 - Export to GeoJSON, a minimal QGroundControl `.plan` (waypoints only) and an offline SVG preview.
 - `docs/` with a user guide, the maths and safety notes.
 
-[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Arisudan/sweepsar/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Arisudan/sweepsar/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Arisudan/sweepsar/releases/tag/v0.1.0
