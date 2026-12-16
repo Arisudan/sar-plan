@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sar-plan"
+version = "0.1.0"
+description = "Search-and-rescue survey planner: lawn-mower coverage of an area, flight-time estimates and QGroundControl plan export"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+sarplan = "sarplan.cli:main"
+
+[tool.setuptools]
+packages = ["sarplan"]
+
+[tool.ruff]
+line-length = 100
