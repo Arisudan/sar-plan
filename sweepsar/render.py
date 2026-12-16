@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import math
+from xml.sax.saxutils import escape
 
 from .geo import LatLon, LocalFrame
 from .mission import MissionPlan
+from .sorties import Sortie
+
+PALETTE = ["#fbbf24", "#38bdf8", "#a78bfa", "#fb7185", "#a3e635", "#2dd4bf"]
+BG, PANEL, INK, MUTED = "#0b1220", "#111a2e", "#e2e8f0", "#94a3b8"
+FONT = "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 
 
 def _nice_length(target_m: float) -> float:
@@ -16,41 +22,120 @@ def _nice_length(target_m: float) -> float:
     return 10 * mag
 
 
-def to_svg(plan: MissionPlan, area: list[LatLon], width_px: int = 800, margin_px: int = 30) -> str:
-    """Standalone SVG: search area, flight path, start (green) and end (red) markers, scale bar."""
+def _label(metres: float) -> str:
+    return f"{metres:.0f} m" if metres < 1000 else f"{metres / 1000:g} km"
+
+
+def to_svg(
+    plan: MissionPlan,
+    area: list[LatLon],
+    sorties: list[Sortie] | None = None,
+    width_px: int = 1000,
+) -> str:
+    """Standalone SVG: area, flight path (one colour per sortie), start/end, grid, scale, north."""
     pts = area[:-1] if len(area) > 1 and area[0] == area[-1] else area
     frame = LocalFrame((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)))
     poly = [frame.to_xy(*p) for p in pts]
-    path = [frame.to_xy(*p) for p in plan.waypoints]
-    allp = poly + path
+    groups = [s.waypoints for s in sorties] if sorties and len(sorties) > 1 else [plan.waypoints]
+    paths = [[frame.to_xy(*p) for p in g] for g in groups]
+    allp = poly + [p for g in paths for p in g]
     xmin, xmax = min(p[0] for p in allp), max(p[0] for p in allp)
     ymin, ymax = min(p[1] for p in allp), max(p[1] for p in allp)
     span_x, span_y = max(xmax - xmin, 1e-6), max(ymax - ymin, 1e-6)
-    scale = (width_px - 2 * margin_px) / span_x
-    height_px = int(span_y * scale + 2 * margin_px)
+
+    header, footer, pad = 76, 64, 40
+    avail_w = width_px - 2 * pad
+    scale = min(avail_w / span_x, 640 / span_y)
+    map_w, map_h = span_x * scale, span_y * scale
+    height_px = int(header + map_h + footer + 2 * pad)
+    ox = (width_px - map_w) / 2
+    oy = header + pad
 
     def px(p):
-        return margin_px + (p[0] - xmin) * scale, margin_px + (ymax - p[1]) * scale
+        return ox + (p[0] - xmin) * scale, oy + (ymax - p[1]) * scale
 
     def fmt(points):
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in map(px, points))
 
+    out = [
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" '
+            f'viewBox="0 0 {width_px} {height_px}" font-family="{FONT}">'
+        ),
+        f'<rect width="{width_px}" height="{height_px}" rx="18" fill="{BG}"/>',
+        (
+            f'<rect x="{pad / 2}" y="{header}" width="{width_px - pad}" '
+            f'height="{map_h + 2 * pad}" rx="12" fill="{PANEL}"/>'
+        ),
+    ]
+
+    # grid every `step` metres, anchored to the area's bounding box
+    step = _nice_length(max(span_x, span_y) / 6)
+    gx = math.ceil(xmin / step) * step
+    while gx <= xmax:
+        x = px((gx, ymin))[0]
+        out.append(f'<line x1="{x:.1f}" y1="{oy - 14:.1f}" x2="{x:.1f}" y2="{oy + map_h + 14:.1f}" '
+                   f'stroke="#1e2b47" stroke-width="1"/>')
+        gx += step
+    gy = math.ceil(ymin / step) * step
+    while gy <= ymax:
+        y = px((xmin, gy))[1]
+        out.append(f'<line x1="{ox - 14:.1f}" y1="{y:.1f}" x2="{ox + map_w + 14:.1f}" y2="{y:.1f}" '
+                   f'stroke="#1e2b47" stroke-width="1"/>')
+        gy += step
+
+    out.append(f'<polygon points="{fmt(poly)}" fill="#2dd4bf" fill-opacity="0.10" '
+               f'stroke="#5eead4" stroke-width="2.5" stroke-linejoin="round"/>')
+
+    home = px(paths[0][0])
+    for i, path in enumerate(paths):
+        colour = PALETTE[i % len(PALETTE)]
+        if len(paths) > 1:  # transit from the launch point to this sortie's first line
+            sx, sy = px(path[0])
+            out.append(f'<line x1="{home[0]:.1f}" y1="{home[1]:.1f}" x2="{sx:.1f}" y2="{sy:.1f}" '
+                       f'stroke="{colour}" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.7"/>')
+        out.append(f'<polyline points="{fmt(path)}" fill="none" stroke="{colour}" stroke-width="2.4" '
+                   f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+    sx, sy = px(paths[0][0])
+    ex, ey = px(paths[-1][-1])
+    out.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="7" fill="#34d399" stroke="{BG}" stroke-width="3"/>')
+    out.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="7" fill="#f87171" stroke="{BG}" stroke-width="3"/>')
+    out.append(f'<text x="{sx + 12:.1f}" y="{sy + 4:.1f}" fill="{INK}" font-size="12" font-weight="600">START</text>')
+    out.append(f'<text x="{ex + 12:.1f}" y="{ey + 4:.1f}" fill="{INK}" font-size="12" font-weight="600">END</text>')
+
+    # header: title left, stats right
+    out.append(f'<text x="{pad}" y="46" fill="{INK}" font-size="24" font-weight="700">Sweep'
+               f'<tspan fill="#fbbf24">SAR</tspan> survey</text>')
+    stats = f"{plan.line_count} lines  ·  {plan.distance_m / 1000:.2f} km  ·  {plan.flight_time_s / 60:.1f} min"
+    out.append(f'<text x="{width_px - pad}" y="46" text-anchor="end" fill="{MUTED}" font-size="15">'
+               f'{escape(stats)}</text>')
+
+    # north arrow
+    nx, ny = ox + map_w - 6, oy - 4
+    out.append(f'<path d="M {nx:.1f} {ny - 8:.1f} L {nx + 7:.1f} {ny + 14:.1f} L {nx:.1f} {ny + 9:.1f} '
+               f'L {nx - 7:.1f} {ny + 14:.1f} Z" fill="{INK}"/>')
+    out.append(f'<text x="{nx:.1f}" y="{ny - 12:.1f}" text-anchor="middle" fill="{INK}" font-size="12" '
+               f'font-weight="600">N</text>')
+
+    # footer: scale bar left, legend right
+    fy = height_px - 34
     bar_m = _nice_length(span_x / 4)
-    bx, by = margin_px, height_px - margin_px / 2
-    bar_label = f"{bar_m:.0f} m" if bar_m < 1000 else f"{bar_m / 1000:g} km"
-    sx, sy = px(path[0])
-    ex, ey = px(path[-1])
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" '
-        f'viewBox="0 0 {width_px} {height_px}" font-family="sans-serif" font-size="12">\n'
-        f'<rect width="100%" height="100%" fill="#ffffff"/>\n'
-        f'<polygon points="{fmt(poly)}" fill="#e8f1fb" stroke="#1f4e8c" stroke-width="2"/>\n'
-        f'<polyline points="{fmt(path)}" fill="none" stroke="#d97706" stroke-width="1.5"/>\n'
-        f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="5" fill="#15803d"/>\n'
-        f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="5" fill="#b91c1c"/>\n'
-        f'<line x1="{bx}" y1="{by}" x2="{bx + bar_m * scale:.1f}" y2="{by}" stroke="#111" stroke-width="3"/>\n'
-        f'<text x="{bx}" y="{by - 6}" fill="#111">{bar_label}</text>\n'
-        f'<text x="{width_px - margin_px}" y="{margin_px - 10}" text-anchor="end" fill="#111">'
-        f'{plan.line_count} lines, {plan.distance_m / 1000:.2f} km, {plan.flight_time_s / 60:.1f} min</text>\n'
-        f"</svg>\n"
-    )
+    bar_px = bar_m * scale
+    out.append(f'<line x1="{pad}" y1="{fy}" x2="{pad + bar_px:.1f}" y2="{fy}" stroke="{INK}" stroke-width="3"/>')
+    out.append(f'<line x1="{pad}" y1="{fy - 5}" x2="{pad}" y2="{fy + 5}" stroke="{INK}" stroke-width="2"/>')
+    out.append(f'<line x1="{pad + bar_px:.1f}" y1="{fy - 5}" x2="{pad + bar_px:.1f}" y2="{fy + 5}" '
+               f'stroke="{INK}" stroke-width="2"/>')
+    out.append(f'<text x="{pad + bar_px + 10:.1f}" y="{fy + 5}" fill="{MUTED}" font-size="13">'
+               f'{_label(bar_m)}</text>')
+    if sorties and len(sorties) > 1:
+        lx = width_px - pad
+        for i in reversed(range(len(sorties))):
+            s = sorties[i]
+            text = f"Sortie {i + 1}  {s.flight_time_s / 60:.1f} min"
+            lx -= 8 * len(text) * 0.78 + 34
+            out.append(f'<rect x="{lx:.1f}" y="{fy - 6}" width="14" height="4" rx="2" '
+                       f'fill="{PALETTE[i % len(PALETTE)]}"/>')
+            out.append(f'<text x="{lx + 20:.1f}" y="{fy + 5}" fill="{MUTED}" font-size="13">{escape(text)}</text>')
+    out.append("</svg>\n")
+    return "\n".join(out)

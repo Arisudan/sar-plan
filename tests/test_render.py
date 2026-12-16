@@ -42,3 +42,25 @@ def test_cli_writes_svg(tmp_path):
     ex = str(Path(__file__).parent.parent / "examples" / "field.geojson")
     assert main(["plan", ex, "--altitude", "60", "--speed", "10", "--svg-out", str(out)]) == 0
     assert out.read_text().startswith("<svg")
+
+
+def test_sorties_get_one_polyline_each_and_a_legend():
+    from sweepsar.sorties import split_sorties
+
+    area, plan = _plan()
+    sorties = split_sorties(plan.waypoints, plan.speed_ms, usable_s=120)
+    assert len(sorties) > 1
+    svg = to_svg(plan, area, sorties)
+    root = ET.fromstring(svg)
+    ns = "{http://www.w3.org/2000/svg}"
+    assert len(root.findall(ns + "polyline")) == len(sorties)
+    assert "Sortie 1" in svg
+
+
+def test_single_sortie_is_drawn_as_one_path():
+    from sweepsar.sorties import split_sorties
+
+    area, plan = _plan()
+    one = split_sorties(plan.waypoints, plan.speed_ms, usable_s=10_000)
+    root = ET.fromstring(to_svg(plan, area, one))
+    assert len(root.findall("{http://www.w3.org/2000/svg}polyline")) == 1
