@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
+from pathlib import Path
 
 from .export import to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
+from .sorties import split_sorties
 
 
 def load_polygon(path: str) -> list[LatLon]:
@@ -35,7 +38,7 @@ def _text(m) -> str:
         f"flight time:  {m.flight_time_s / 60:.1f} min (lower bound: no turns, climb or wind)",
     ]
     if m.fits_battery is not None:
-        verdict = "OK" if m.fits_battery else "DOES NOT FIT: split the area or add batteries"
+        verdict = "OK" if m.fits_battery else "DOES NOT FIT in one flight: see sorties below"
         lines.append(f"battery:      {verdict} (usable {m.usable_endurance_s / 60:.1f} min)")
     return "\n".join(lines)
 
@@ -49,10 +52,23 @@ def cmd_plan(args: argparse.Namespace) -> int:
     if args.geojson_out:
         with open(args.geojson_out, "w") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
+    sorties = None
+    if m.usable_endurance_s is not None:
+        sorties = split_sorties(m.waypoints, m.speed_ms, m.usable_endurance_s)
     if args.plan_out:
-        with open(args.plan_out, "w") as fh:
-            json.dump(to_qgc_plan(m), fh, indent=2)
+        out = Path(args.plan_out)
+        if sorties and len(sorties) > 1:
+            for i, so in enumerate(sorties, start=1):
+                part = out.with_name(f"{out.stem}_{i}{out.suffix}")
+                part.write_text(json.dumps(to_qgc_plan(dataclasses.replace(m, waypoints=so.waypoints)),
+                                           indent=2))
+        else:
+            out.write_text(json.dumps(to_qgc_plan(m), indent=2))
     print(_text(m))
+    if sorties:
+        print(f"sorties:      {len(sorties)} (each returns to the first waypoint)")
+        for i, so in enumerate(sorties, start=1):
+            print(f"  {i}: {so.flight_time_s / 60:.1f} min, {so.distance_m / 1000:.2f} km")
     return 0
 
 
