@@ -40,6 +40,10 @@ battery:      OK (usable 15.0 min)
   QGroundControl plan that holds only the survey waypoints: add takeoff, return-to-launch and
   failsafes yourself and check the plan in the ground station before any flight.
 
+## Documentation
+
+See the [docs folder](docs/README.md): [user guide](docs/user-guide.md), [how it works](docs/how-it-works.md) and [safety and limits](docs/safety-and-limits.md).
+
 ## Limits
 
 - Flight time is path length divided by speed: no turns, climb, wind or battery ageing.

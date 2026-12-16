@@ -1,0 +1,69 @@
+# User guide
+
+## Install
+
+```bash
+git clone https://github.com/Arisudan/sar-plan.git
+cd sar-plan
+pip install -e .
+```
+
+Python 3.9 or newer. There are no runtime dependencies.
+
+## 1. Describe the search area
+
+Provide a polygon as **GeoJSON** (coordinates are `[longitude, latitude]`) or **KML**
+(for example drawn in Google Earth and exported). Only the first polygon in the file is used,
+and holes are ignored. See `examples/field.geojson` and `examples/field.kml`.
+
+## 2. Plan
+
+```bash
+sarplan plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
+    --geojson-out survey.geojson --plan-out survey.plan --svg-out survey.svg
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--altitude` | Flight altitude in metres (required) | none |
+| `--speed` | Ground speed in m/s (required) | none |
+| `--side-overlap` | Overlap between adjacent lines, 0 to under 1 | 0.7 |
+| `--heading` | Direction of the flight lines, degrees clockwise from north | 0 |
+| `--sensor-width`, `--focal-length` | Camera in mm | 13.2, 8.8 |
+| `--endurance-min` | Battery endurance in minutes, enables the battery check and sorties | off |
+| `--reserve` | Fraction of the battery held back | 0.25 |
+| `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
+
+Choose `--heading` along the **long side** of the area: fewer, longer lines means fewer turns.
+
+## 3. Read the result
+
+```text
+area:         4.00 ha
+flight lines: 8 (spacing 27.0 m, swath 90.0 m)
+path length:  1.77 km
+flight time:  3.0 min (lower bound: no turns, climb or wind)
+battery:      OK (usable 15.0 min)
+```
+
+If the survey does not fit one battery, the tool prints a list of sorties. Every sortie starts and
+ends at the **first waypoint** of the survey, which it treats as the launch point. With
+`--plan-out survey.plan` it writes `survey_1.plan`, `survey_2.plan`, and so on.
+
+## 4. Use the files
+
+- **`.svg`**: open in any browser. Green dot is the start, red dot the end. Works offline.
+- **`.geojson`**: contains the area and the flight path. Open in QGIS or geojson.io to check it
+  against a real map.
+- **`.plan`**: a minimal QGroundControl mission holding only survey waypoints at the chosen
+  altitude (relative to the takeoff point). General steps in QGroundControl: open the Plan view,
+  load the file, then add your own takeoff and return-to-launch items, set failsafes, and review
+  every waypoint on the map. Exact menu names differ between QGroundControl versions, and the
+  export has not been tested against all of them.
+
+## Troubleshooting
+
+- `error: no Polygon found`: the file holds points or lines, not a polygon.
+- `error: a single flight line plus the return trip exceeds the battery`: even one line is too
+  long for the usable battery. Use a bigger battery, a smaller area, or a different `--heading`.
+- Unexpected line count: lines are spread evenly across the area, so spacing can be slightly smaller than requested but never larger.
