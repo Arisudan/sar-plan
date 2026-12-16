@@ -27,6 +27,8 @@ class Params:
     endurance_min: float | None = None
     reserve_fraction: float = 0.25
     keepout_buffer_m: float = 5.0
+    turn_time_s: float = 0.0
+    fixed_time_s: float = 0.0
 
 
 class PlannerModel:
@@ -74,6 +76,7 @@ class PlannerModel:
                 self.area, p.altitude_m, p.speed_ms, p.side_overlap, p.heading_deg,
                 p.sensor_width_mm, p.focal_length_mm, p.endurance_min, p.reserve_fraction,
                 holes=self.holes, keepout_buffer_m=p.keepout_buffer_m,
+                turn_time_s=p.turn_time_s, fixed_time_s=p.fixed_time_s,
             )
             if self.plan.usable_endurance_s is not None:
                 self.sorties = sorties_for(self.plan)

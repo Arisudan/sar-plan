@@ -51,6 +51,17 @@ sweepsar plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20
 
 Lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the extra transit across notches can make the total path longer. Try two or three headings and compare (on the bundled `flood_plain.geojson`, heading 0 gives 7.13 km and heading 90 gives 8.63 km).
 
+### More realistic flight time (optional)
+
+By default the flight time is a lower bound: path length divided by speed. Add allowances if you know them:
+
+```bash
+sweepsar plan area.geojson --altitude 60 --speed 10 --endurance-min 20 --turn-time 4 --flight-overhead 90
+```
+
+`--turn-time` is added for every turn between lines and `--flight-overhead` once per flight (takeoff, climb,
+descent, landing). The battery check and the sorties use the same totals. Wind is still not modelled.
+
 ## 3. Read the result
 
 ```text

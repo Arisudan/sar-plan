@@ -129,3 +129,44 @@ def test_new_area_drops_old_zones(app):
     app.load_area(KO)
     app.clear_area()
     assert app.model.holes == []
+
+
+def test_theme_toggle_switches_palette_and_keeps_the_plan(app):
+    app.load_area(FIELD)
+    dark_bg = app.th.BG
+    app.toggle_theme()
+    app.update()
+    assert app.theme_name == "light" and app.th.BG != dark_bg
+    assert str(app.canvas.cget("bg")) == app.th.PANEL and app.model.plan is not None
+    app.toggle_theme()
+    assert app.theme_name == "dark" and str(app.summary.cget("bg")) == dark_bg
+
+
+def test_checklist_mentions_zones_and_sorties_only_when_relevant(app):
+    app.load_area(FIELD)
+    plain = app._checklist()
+    assert "Review every waypoint" in plain and "geofence" not in plain
+    app.load_area(KO)
+    app.vars["endurance_min"].set("2")
+    app.plan()
+    text = app._checklist()
+    assert "NOT exported as a geofence" in text and "Several sorties" in text
+
+
+def test_plan_export_asks_first_and_can_be_declined(app, monkeypatch, tmp_path):
+    from tkinter import filedialog, messagebox
+    asked = []
+    monkeypatch.setattr(messagebox, "askokcancel", lambda *a, **k: asked.append(a[0]) or False)
+    monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **k: pytest.fail("must not reach the save dialog"))
+    app.load_area(FIELD)
+    app.export("plan")
+    assert asked == ["Before you fly"]
+
+
+def test_plan_export_writes_after_confirmation(app, monkeypatch, tmp_path):
+    from tkinter import filedialog, messagebox
+    monkeypatch.setattr(messagebox, "askokcancel", lambda *a, **k: True)
+    monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **k: str(tmp_path / "s.plan"))
+    app.load_area(FIELD)
+    app.export("plan")
+    assert (tmp_path / "s.plan").exists()

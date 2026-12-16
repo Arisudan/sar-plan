@@ -105,6 +105,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
         area, args.altitude, args.speed, args.side_overlap, args.heading,
         args.sensor_width, args.focal_length, args.endurance_min, args.reserve,
         holes=holes, keepout_buffer_m=args.keepout_buffer,
+        turn_time_s=args.turn_time, fixed_time_s=args.flight_overhead,
     )
     if args.geojson_out:
         with open(args.geojson_out, "w") as fh:
@@ -146,6 +147,10 @@ def main(argv: list[str] | None = None) -> int:
                         "area file are used too")
     s.add_argument("--keepout-buffer", type=float, default=5.0,
                    help="safety margin around keep-out zones in metres (default 5)")
+    s.add_argument("--turn-time", type=float, default=0.0, metavar="SEC",
+                   help="seconds lost in each turn between lines (default 0, plain lower bound)")
+    s.add_argument("--flight-overhead", type=float, default=0.0, metavar="SEC",
+                   help="seconds per flight for takeoff, climb, descent and landing (default 0)")
     s.add_argument("--geojson-out", help="write area and path as GeoJSON")
     s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")

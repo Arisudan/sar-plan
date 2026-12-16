@@ -9,6 +9,7 @@ import math
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from types import SimpleNamespace
 
 from . import __version__
 from .geo import LocalFrame
@@ -16,22 +17,32 @@ from .model import PlannerModel
 from .render import PALETTE
 from .viewport import Viewport
 
-BG, PANEL, GRID, INK, MUTED = "#0b1220", "#111a2e", "#1e2b47", "#e2e8f0", "#94a3b8"
-ACCENT, TEAL, KEEPOUT = "#fbbf24", "#5eead4", "#fb7185"
+THEMES = {
+    "dark": SimpleNamespace(
+        BG="#0b1220", PANEL="#111a2e", GRID="#1e2b47", INK="#e2e8f0", MUTED="#94a3b8",
+        ACCENT="#fbbf24", TEAL="#5eead4", KEEPOUT="#fb7185", AREA="#12383b", HOLE="#3b1d2c",
+        WARN_BG="#3b2a05", WARN_FG="#fbbf24", HOVER="#2a3b63"),
+    "light": SimpleNamespace(
+        BG="#ffffff", PANEL="#eef2f7", GRID="#cbd5e1", INK="#0f172a", MUTED="#475569",
+        ACCENT="#f59e0b", TEAL="#0f766e", KEEPOUT="#be123c", AREA="#d5f0ec", HOLE="#fde2e8",
+        WARN_BG="#fef3c7", WARN_FG="#92400e", HOVER="#b6c4d8"),
+}
 DEFAULT_CENTRE = (13.0827, 80.2707)
 
 SAFETY = "Planning only. SweepSAR never connects to or controls a vehicle. Review every plan."
 
-FIELDS = [
+FIELDS = [  # laid out two per row to keep the results panel visible on small screens
     ("Altitude (m)", "altitude_m", "60"),
     ("Speed (m/s)", "speed_ms", "10"),
-    ("Side overlap (0-0.95)", "side_overlap", "0.7"),
-    ("Heading (deg from N)", "heading_deg", "0"),
-    ("Sensor width (mm)", "sensor_width_mm", "13.2"),
-    ("Focal length (mm)", "focal_length_mm", "8.8"),
-    ("Battery endurance (min)", "endurance_min", ""),
-    ("Battery reserve (0-0.9)", "reserve_fraction", "0.25"),
-    ("Keep-out margin (m)", "keepout_buffer_m", "5"),
+    ("Side overlap", "side_overlap", "0.7"),
+    ("Heading (deg)", "heading_deg", "0"),
+    ("Sensor (mm)", "sensor_width_mm", "13.2"),
+    ("Focal (mm)", "focal_length_mm", "8.8"),
+    ("Endurance (min)", "endurance_min", ""),
+    ("Reserve (0-0.9)", "reserve_fraction", "0.25"),
+    ("Keep-out (m)", "keepout_buffer_m", "5"),
+    ("Turn time (s)", "turn_time_s", "0"),
+    ("Takeoff+land (s)", "fixed_time_s", "0"),
 ]
 
 
@@ -46,10 +57,12 @@ def _nice(target: float) -> float:
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
+        self.theme_name = "dark"
+        self.th = THEMES[self.theme_name]
         self.title(f"SweepSAR {__version__}")
         self.geometry("1200x860")
         self.minsize(960, 700)
-        self.configure(bg=BG)
+        self.configure(bg=self.th.BG)
         self.model = PlannerModel()
         self.frame_geo = LocalFrame(DEFAULT_CENTRE)
         self.view = Viewport(scale=0.5)
@@ -77,16 +90,26 @@ class App(tk.Tk):
     def _style(self) -> None:
         s = ttk.Style(self)
         s.theme_use("clam")
-        s.configure(".", background=PANEL, foreground=INK, fieldbackground=BG, bordercolor=GRID)
-        s.configure("TLabel", background=PANEL, foreground=INK)
-        s.configure("Muted.TLabel", foreground=MUTED)
+        s.configure(".", background=self.th.PANEL, foreground=self.th.INK, fieldbackground=self.th.BG, bordercolor=self.th.GRID)
+        s.configure("TLabel", background=self.th.PANEL, foreground=self.th.INK)
+        s.configure("Muted.TLabel", foreground=self.th.MUTED)
         s.configure("Title.TLabel", font=("TkDefaultFont", 15, "bold"))
-        s.configure("Warn.TLabel", background="#3b2a05", foreground=ACCENT, padding=6)
-        s.configure("TEntry", fieldbackground=BG, foreground=INK, insertcolor=INK)
-        s.configure("TButton", background=GRID, foreground=INK, padding=6)
-        s.map("TButton", background=[("active", "#2a3b63")])
-        s.configure("Accent.TButton", background=ACCENT, foreground="#1a1203", font=("TkDefaultFont", 10, "bold"))
+        s.configure("Warn.TLabel", background=self.th.WARN_BG, foreground=self.th.WARN_FG, padding=6)
+        s.configure("TEntry", fieldbackground=self.th.BG, foreground=self.th.INK, insertcolor=self.th.INK)
+        s.configure("TButton", background=self.th.GRID, foreground=self.th.INK, padding=6)
+        s.map("TButton", background=[("active", self.th.HOVER)])
+        s.configure("Accent.TButton", background=self.th.ACCENT, foreground="#1a1203", font=("TkDefaultFont", 10, "bold"))
         s.map("Accent.TButton", background=[("active", "#fcd34d")])
+
+    def toggle_theme(self) -> None:
+        self.theme_name = "light" if self.theme_name == "dark" else "dark"
+        self.th = THEMES[self.theme_name]
+        self.configure(bg=self.th.BG)
+        self._style()
+        self.summary.config(bg=self.th.BG, fg=self.th.INK)
+        self.canvas.config(bg=self.th.PANEL)
+        self.status.set(f"{self.theme_name.capitalize()} theme.")
+        self.redraw()
 
     def _menu(self) -> None:
         m = tk.Menu(self)
@@ -99,18 +122,21 @@ class App(tk.Tk):
         f.add_separator()
         f.add_command(label="Quit", accelerator="Ctrl+Q", command=self.destroy)
         m.add_cascade(label="File", menu=f)
+        v = tk.Menu(m, tearoff=0)
+        v.add_command(label="Switch light / dark theme", accelerator="Ctrl+T", command=self.toggle_theme)
+        m.add_cascade(label="View", menu=v)
         h = tk.Menu(m, tearoff=0)
         h.add_command(label="About", command=self.about)
         m.add_cascade(label="Help", menu=h)
         self.config(menu=m)
 
     def _layout(self) -> None:
-        side = ttk.Frame(self, padding=12, width=340)
+        side = ttk.Frame(self, padding=12, width=380)
         side.pack(side="left", fill="y")
         side.pack_propagate(False)
         ttk.Label(side, text="SweepSAR", style="Title.TLabel").pack(anchor="w")
         ttk.Label(side, text="Search-and-rescue survey planner", style="Muted.TLabel").pack(anchor="w", pady=(0, 8))
-        ttk.Label(side, text=SAFETY, style="Warn.TLabel", wraplength=262, justify="left").pack(fill="x", pady=(0, 8))
+        ttk.Label(side, text=SAFETY, style="Warn.TLabel", wraplength=300, justify="left").pack(fill="x", pady=(0, 8))
 
         row = ttk.Frame(side)
         row.pack(fill="x", pady=(0, 6))
@@ -136,25 +162,27 @@ class App(tk.Tk):
         grid = ttk.Frame(side)
         grid.pack(fill="x", pady=(4, 8))
         for i, (label, key, default) in enumerate(FIELDS):
-            ttk.Label(grid, text=label).grid(row=i, column=0, sticky="w", pady=1)
+            r, col = divmod(i, 2)
+            ttk.Label(grid, text=label).grid(row=r, column=col * 2, sticky="w", pady=1, padx=(0 if col == 0 else 10, 4))
             var = tk.StringVar(value=default)
             self.vars[key] = var
-            e = ttk.Entry(grid, textvariable=var, width=9)
-            e.grid(row=i, column=1, sticky="e", pady=1)
+            e = ttk.Entry(grid, textvariable=var, width=6)
+            e.grid(row=r, column=col * 2 + 1, sticky="e", pady=1)
             e.bind("<Return>", lambda _e: self.plan())
         grid.columnconfigure(0, weight=1)
+        grid.columnconfigure(2, weight=1)
 
         ttk.Button(side, text="Plan survey", style="Accent.TButton", command=self.plan).pack(fill="x", pady=(4, 8))
-        self.summary = tk.Text(side, height=12, bg=BG, fg=INK, relief="flat", wrap="word",
-                               font=("TkFixedFont", 9), padx=8, pady=8, state="disabled")
-        self.summary.pack(fill="both", expand=True)
 
         right = ttk.Frame(self)
         right.pack(side="left", fill="both", expand=True)
-        self.canvas = tk.Canvas(right, bg=PANEL, highlightthickness=0)
-        self.canvas.pack(fill="both", expand=True)
         self.status = tk.StringVar(value="Open an area file or click Draw area.")
-        ttk.Label(right, textvariable=self.status, style="Muted.TLabel", padding=(10, 4)).pack(fill="x")
+        ttk.Label(right, textvariable=self.status, style="Muted.TLabel", padding=(10, 4)).pack(side="bottom", fill="x")
+        self.summary = tk.Text(right, height=11, bg=self.th.BG, fg=self.th.INK, relief="flat", wrap="word",
+                               font=("TkFixedFont", 9), padx=12, pady=8, state="disabled")
+        self.summary.pack(side="bottom", fill="x")
+        self.canvas = tk.Canvas(right, bg=self.th.PANEL, highlightthickness=0)
+        self.canvas.pack(side="top", fill="both", expand=True)
 
     def _bindings(self) -> None:
         c = self.canvas
@@ -170,6 +198,7 @@ class App(tk.Tk):
         self.bind("<Escape>", lambda e: self.cancel_draw())
         self.bind("<Control-o>", lambda e: self.open_area())
         self.bind("<Control-q>", lambda e: self.destroy())
+        self.bind("<Control-t>", lambda e: self.toggle_theme())
 
     # ---- actions -------------------------------------------------------
     def _set_summary(self, text: str) -> None:
@@ -182,7 +211,8 @@ class App(tk.Tk):
         p = self.model.params
         try:
             for key in ("altitude_m", "speed_ms", "side_overlap", "heading_deg",
-                        "sensor_width_mm", "focal_length_mm", "reserve_fraction", "keepout_buffer_m"):
+                        "sensor_width_mm", "focal_length_mm", "reserve_fraction", "keepout_buffer_m",
+                        "turn_time_s", "fixed_time_s"):
                 setattr(p, key, float(self.vars[key].get()))
             e = self.vars["endurance_min"].get().strip()
             p.endurance_min = float(e) if e else None
@@ -300,9 +330,29 @@ class App(tk.Tk):
             self.status.set("Drawing cancelled.")
             self.redraw()
 
+    def _checklist(self) -> str:
+        zones = bool(self.model.holes)
+        lines = [
+            "This file is a proposal, not a clearance. Before any flight:",
+            "",
+            "[ ] Review every waypoint on a real map in your ground station.",
+            "[ ] Add takeoff, return-to-launch and failsafe items yourself: the file has none.",
+            "[ ] Check airspace rules, permission, weather and wind limits.",
+            "[ ] Treat the flight-time estimate as a minimum and keep your battery reserve.",
+            "[ ] Launch and recover from the first waypoint, clear of people.",
+        ]
+        if zones:
+            lines.append("[ ] Keep-out zones are NOT exported as a geofence: they are not enforced in flight.")
+        if self.model.sorties and len(self.model.sorties) > 1:
+            lines.append("[ ] Several sorties: one numbered file per flight. The transit from launch is not in the file.")
+        lines += ["", "Export the file?"]
+        return "\n".join(lines)
+
     def export(self, kind: str) -> None:
         if self.model.plan is None:
             messagebox.showinfo("Nothing to export", "Plan a survey first.")
+            return
+        if kind == "plan" and not messagebox.askokcancel("Before you fly", self._checklist(), icon="warning"):
             return
         ext = {"geojson": ".geojson", "plan": ".plan", "svg": ".svg"}[kind]
         path = filedialog.asksaveasfilename(title="Export", defaultextension=ext,
@@ -323,11 +373,6 @@ class App(tk.Tk):
             return
         names = ", ".join(Path(w).name for w in written)
         self.status.set(f"Exported {names}.")
-        if kind == "plan":
-            messagebox.showinfo(
-                "Exported",
-                "The plan contains survey waypoints only. Add takeoff, return-to-launch and "
-                "failsafes in your ground station and review every waypoint before flying.")
 
     def about(self) -> None:
         messagebox.showinfo(
@@ -372,32 +417,32 @@ class App(tk.Tk):
         gx = math.floor(x0 / step) * step
         while gx <= x1:
             px = v.to_canvas(gx, 0)[0]
-            c.create_line(px, 0, px, h, fill=GRID)
+            c.create_line(px, 0, px, h, fill=self.th.GRID)
             gx += step
         gy = math.floor(y0 / step) * step
         while gy <= y1:
             py = v.to_canvas(0, gy)[1]
-            c.create_line(0, py, w, py, fill=GRID)
+            c.create_line(0, py, w, py, fill=self.th.GRID)
             gy += step
 
         area = [self.frame_geo.to_xy(*p) for p in self.model.area]
         if len(area) >= 3:
             flat = [q for p in area for q in v.to_canvas(*p)]
-            c.create_polygon(flat, fill="#12383b", outline=TEAL, width=2)
+            c.create_polygon(flat, fill=self.th.AREA, outline=self.th.TEAL, width=2)
         plan = self.model.plan
         for i, ring in enumerate(self.model.holes):
             flat = [q for p in ring for q in v.to_canvas(*self.frame_geo.to_xy(*p))]
             if plan and i < len(plan.holes_buffered):
                 grown = [q for p in plan.holes_buffered[i] for q in v.to_canvas(*self.frame_geo.to_xy(*p))]
-                c.create_polygon(grown, fill="", outline=KEEPOUT, dash=(4, 4))
-            c.create_polygon(flat, fill="#3b1d2c", outline=KEEPOUT, width=2)
+                c.create_polygon(grown, fill="", outline=self.th.KEEPOUT, dash=(4, 4))
+            c.create_polygon(flat, fill=self.th.HOLE, outline=self.th.KEEPOUT, width=2)
         if self.draft:
             pts = [q for p in self.draft for q in v.to_canvas(*p)]
             if len(self.draft) > 1:
-                c.create_line(pts, fill=TEAL, width=2)
+                c.create_line(pts, fill=self.th.TEAL, width=2)
             for p in self.draft:
                 x, y = v.to_canvas(*p)
-                c.create_oval(x - 4, y - 4, x + 4, y + 4, fill=TEAL, outline=BG)
+                c.create_oval(x - 4, y - 4, x + 4, y + 4, fill=self.th.TEAL, outline=self.th.BG)
 
         if plan:
             groups = [s.waypoints for s in self.model.sorties] if self.model.sorties and len(self.model.sorties) > 1 \
@@ -408,19 +453,19 @@ class App(tk.Tk):
             sx, sy = v.to_canvas(*self.frame_geo.to_xy(*groups[0][0]))
             ex, ey = v.to_canvas(*self.frame_geo.to_xy(*groups[-1][-1]))
             for (x, y), col, label in (((sx, sy), "#34d399", "START"), ((ex, ey), "#f87171", "END")):
-                c.create_oval(x - 6, y - 6, x + 6, y + 6, fill=col, outline=BG, width=2)
-                c.create_text(x + 12, y, text=label, fill=INK, anchor="w", font=("TkDefaultFont", 9, "bold"))
+                c.create_oval(x - 6, y - 6, x + 6, y + 6, fill=col, outline=self.th.BG, width=2)
+                c.create_text(x + 12, y, text=label, fill=self.th.INK, anchor="w", font=("TkDefaultFont", 9, "bold"))
         elif not area and not self.draft:
-            c.create_text(w / 2, h / 2, fill=MUTED, font=("TkDefaultFont", 14),
+            c.create_text(w / 2, h / 2, fill=self.th.MUTED, font=("TkDefaultFont", 14),
                           text="Open a GeoJSON/KML area or click Draw area")
 
         bar_m = _nice(v.width / v.scale / 6)
         bx, by = 24, h - 24
-        c.create_line(bx, by, bx + bar_m * v.scale, by, fill=INK, width=3)
+        c.create_line(bx, by, bx + bar_m * v.scale, by, fill=self.th.INK, width=3)
         c.create_text(bx + bar_m * v.scale + 8, by, text=f"{bar_m:g} m" if bar_m < 1000 else f"{bar_m / 1000:g} km",
-                      fill=MUTED, anchor="w")
-        c.create_text(w - 24, 24, text="N", fill=INK, font=("TkDefaultFont", 11, "bold"))
-        c.create_line(w - 24, 56, w - 24, 34, fill=INK, width=2, arrow="last")
+                      fill=self.th.MUTED, anchor="w")
+        c.create_text(w - 24, 24, text="N", fill=self.th.INK, font=("TkDefaultFont", 11, "bold"))
+        c.create_line(w - 24, 56, w - 24, 34, fill=self.th.INK, width=2, arrow="last")
 
 
 def main() -> int:

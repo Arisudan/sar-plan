@@ -23,6 +23,11 @@ sweepsar produces a **proposal**. A qualified operator is responsible for every 
 5. Add real margin to flight time. The estimate is a minimum, and the default 25 % reserve is a starting point.
 6. Test the aircraft and battery on the ground, with propellers off, before arming for flight.
 
+## Time estimates
+
+The default flight time is a lower bound. `--turn-time` and `--flight-overhead` let you add what you have measured
+for your aircraft, but they are your numbers, not the tool's, and wind is never modelled. Keep your reserve.
+
 ## Known gaps
 
 - No terrain following: over slopes the image footprint and overlap change.

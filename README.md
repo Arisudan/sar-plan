@@ -53,7 +53,7 @@ nothing but Python.
 - **Coverage planning**: lawn-mower (boustrophedon) lines over any polygon, at any heading,
   including concave areas.
 - **Camera-aware spacing**: swath width and line spacing from altitude, sensor, lens and overlap.
-- **Battery-aware**: path length, a lower-bound flight time and a battery check with a reserve.
+- **Battery-aware**: path length, a lower-bound flight time (optionally with turn and takeoff/landing allowances) and a battery check with a reserve.
 - **Keep-out zones**: lakes, buildings or no-fly areas (holes in the polygon, or separate files) are
   never entered; lines and transits route around them with a safety margin.
 - **Sorties**: long surveys are split into battery-sized flights that each return to launch.
@@ -86,6 +86,7 @@ sweepsar-gui
 - **Open area** loads GeoJSON or KML, or **Draw area** lets you click the corners on a metre grid
   (set the canvas centre latitude and longitude first).
 - Change altitude, speed, overlap, heading, camera and battery, then press **Plan survey**.
+- **View > Switch light / dark theme** (Ctrl+T). Exporting a `.plan` first shows a pre-flight checklist.
 - **Draw keep-out** adds a zone to avoid inside the area (the dashed outline is its safety margin).
 - Scroll to zoom, middle-drag to pan. **File > Export** writes GeoJSON, `.plan` and SVG.
 - The app plans only. It never connects to or controls a vehicle.
@@ -140,6 +141,8 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--sensor-width`, `--focal-length` | Camera in mm | `13.2`, `8.8` |
 | `--endurance-min` | Battery endurance in minutes (enables battery check and sorties) | off |
 | `--reserve` | Fraction of the battery held back | `0.25` |
+| `--turn-time` | Seconds lost in each turn between lines (optional, makes the time estimate more realistic) | `0` |
+| `--flight-overhead` | Seconds per flight for takeoff, climb, descent and landing | `0` |
 | `--keepout FILE` | GeoJSON/KML whose polygons are keep-out zones (repeatable); holes in the area file count too | none |
 | `--keepout-buffer` | Safety margin around keep-out zones, metres | `5` |
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
