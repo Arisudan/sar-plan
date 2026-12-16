@@ -6,6 +6,17 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Keep-out zones: holes in the area polygon (GeoJSON inner rings, KML `innerBoundaryIs`), separate
+  `--keepout FILE` polygons and `--keepout-buffer` safety margin. Flight lines never enter a zone,
+  and transits between lines and to and from launch route around them.
+- Desktop app: **Draw keep-out**, a keep-out margin field, and zones drawn with their margin.
+- `examples/field_with_keepouts.geojson`.
+
+### Changed
+- With keep-out zones, flight direction alternates per scan line so the path does not hop back across the area.
+- The reported area is net of keep-out zones.
+
 ## [0.2.0] - 2026-12-16
 
 ### Changed

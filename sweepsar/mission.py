@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 from .geo import LatLon, LocalFrame, polygon_area_m2
-from .planner import swath_width_m, sweep_lines, track_spacing_m
+from .planner import covered_area_m2, swath_width_m, sweep_lines, track_spacing_m
+from .routing import detour, offset_vertices
 
 
 @dataclass
@@ -22,6 +24,14 @@ class MissionPlan:
     flight_time_s: float
     usable_endurance_s: float | None  # None when no endurance was given
     fits_battery: bool | None
+    # Keep-out zones. `holes` are as given; `holes_buffered` include the safety margin that the
+    # flight lines and detours actually respect. `line_points` are the flight lines only (start,
+    # end pairs), `waypoints` also hold the detour points that route around the zones.
+    holes: list[list[LatLon]] = field(default_factory=list)
+    holes_buffered: list[list[LatLon]] = field(default_factory=list)
+    line_points: list[LatLon] = field(default_factory=list)
+    router: Callable[[LatLon, LatLon], list[LatLon]] | None = field(
+        default=None, repr=False, compare=False)
 
 
 def plan_survey(
@@ -34,14 +44,22 @@ def plan_survey(
     focal_length_mm: float = 8.8,
     endurance_min: float | None = None,
     reserve_fraction: float = 0.25,
+    holes: list[list[LatLon]] | None = None,
+    keepout_buffer_m: float = 5.0,
 ) -> MissionPlan:
     """Plan a lawn-mower survey of `polygon` (lat, lon vertices).
 
     Flight time is path length / speed: it ignores climb, turns, wind and acceleration, so
     treat it as a lower bound. If `endurance_min` is given, `reserve_fraction` of it is held back.
+
+    `holes` are keep-out zones (lat, lon rings): no flight line or detour enters one, and each is
+    grown by `keepout_buffer_m` first. Zones are expected to be simple (non-self-intersecting)
+    rings. Very concave zones grow imprecisely, so draw any margin you need into the ring itself.
     """
     if speed_ms <= 0:
         raise ValueError("speed_ms must be positive")
+    if keepout_buffer_m < 0:
+        raise ValueError("keepout_buffer_m must not be negative")
     if not 0 <= reserve_fraction < 1:
         raise ValueError("reserve_fraction must be in [0, 1)")
     if len(polygon) > 1 and polygon[0] == polygon[-1]:
@@ -55,18 +73,44 @@ def plan_survey(
 
     swath = swath_width_m(altitude_m, sensor_width_mm, focal_length_mm)
     spacing = track_spacing_m(swath, side_overlap)
-    segments = sweep_lines(xy, spacing, heading_deg)
 
-    points = [pt for seg in segments for pt in seg]
-    distance = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+    rings: list[list[LatLon]] = []
+    for h in holes or []:
+        h = h[:-1] if len(h) > 1 and h[0] == h[-1] else h
+        if len(h) < 3:
+            raise ValueError("a keep-out zone needs at least 3 vertices")
+        rings.append(list(h))
+    hole_xy = [[frame.to_xy(*p) for p in h] for h in rings]
+    grown = [offset_vertices(h, keepout_buffer_m) if keepout_buffer_m else h for h in hole_xy]
+    segments = sweep_lines(xy, spacing, heading_deg, holes=grown)
+
+    if not segments:
+        raise ValueError("no flight lines fit inside the search area")
+    line_points = [pt for seg in segments for pt in seg]
+    path = list(segments[0])
+    for prev, seg in zip(segments, segments[1:]):
+        hop = detour(prev[1], seg[0], grown, clearance_m=1.0) if grown else [prev[1], seg[0]]
+        if hop is None:
+            raise ValueError("no route around the keep-out zones between two flight lines")
+        path.extend(hop[1:-1])
+        path.extend(seg)
+    distance = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
     flight_time = distance / speed_ms
+
+    router = None
+    if grown:
+        def router(a: LatLon, b: LatLon) -> list[LatLon]:
+            route = detour(frame.to_xy(*a), frame.to_xy(*b), grown, clearance_m=1.0)
+            if route is None:
+                raise ValueError("no route around the keep-out zones")
+            return [a] + [frame.to_latlon(*q) for q in route[1:-1]] + [b]
 
     usable = None if endurance_min is None else endurance_min * 60.0 * (1.0 - reserve_fraction)
     return MissionPlan(
-        waypoints=[frame.to_latlon(*pt) for pt in points],
+        waypoints=[frame.to_latlon(*pt) for pt in path],
         altitude_m=altitude_m,
         speed_ms=speed_ms,
-        area_m2=polygon_area_m2(xy),
+        area_m2=covered_area_m2(xy, hole_xy) if hole_xy else polygon_area_m2(xy),
         line_count=len(segments),
         swath_m=swath,
         spacing_m=spacing,
@@ -74,4 +118,8 @@ def plan_survey(
         flight_time_s=flight_time,
         usable_endurance_s=usable,
         fits_battery=None if usable is None else flight_time <= usable,
+        holes=[list(h) for h in rings],
+        holes_buffered=[[frame.to_latlon(*p) for p in g] for g in grown],
+        line_points=[frame.to_latlon(*pt) for pt in line_points],
+        router=router,
     )

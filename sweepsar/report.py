@@ -13,6 +13,8 @@ def format_summary(m: MissionPlan, sorties: list[Sortie] | None = None) -> str:
         f"path length:  {m.distance_m / 1000:.2f} km",
         f"flight time:  {m.flight_time_s / 60:.1f} min (lower bound: no turns, climb or wind)",
     ]
+    if m.holes:
+        lines.insert(1, f"keep-out:     {len(m.holes)} zone(s), flown around (area is net of them)")
     if m.fits_battery is not None:
         verdict = "OK" if m.fits_battery else "DOES NOT FIT in one flight: see sorties below"
         lines.append(f"battery:      {verdict} (usable {m.usable_endurance_s / 60:.1f} min)")

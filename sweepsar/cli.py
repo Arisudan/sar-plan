@@ -14,32 +14,51 @@ from .geo import LatLon
 from .mission import plan_survey
 from .render import to_svg
 from .report import format_summary
-from .sorties import split_sorties
+from .sorties import sorties_for
 
 
-def _load_kml(path: str) -> list[LatLon]:
-    """First Polygon in a KML file (trusted local files only), as (lat, lon) vertices."""
+def _tag(node: ET.Element) -> str:
+    return node.tag.rsplit("}", 1)[-1]
+
+
+def _kml_ring(node: ET.Element) -> list[LatLon]:
+    pts = []
+    for tok in (node.text or "").split():
+        lon, lat = tok.split(",")[:2]
+        pts.append((float(lat), float(lon)))
+    return pts
+
+
+def _kml_polygons(path: str) -> list[list[list[LatLon]]]:
+    """Every Polygon in a KML file (trusted local files only): [outer, hole, hole, ...]."""
     try:
         root = ET.parse(path).getroot()
     except ET.ParseError as exc:
         raise ValueError(f"invalid KML: {exc}") from exc
+    polygons = []
     for poly in root.iter():
-        if poly.tag.rsplit("}", 1)[-1] != "Polygon":
+        if _tag(poly) != "Polygon":
             continue
-        for node in poly.iter():
-            if node.tag.rsplit("}", 1)[-1] == "coordinates" and node.text:
-                pts = []
-                for tok in node.text.split():
-                    lon, lat = tok.split(",")[:2]
-                    pts.append((float(lat), float(lon)))
-                return pts
-    raise ValueError("no Polygon found in the KML file")
+        outer: list[LatLon] = []
+        holes: list[list[LatLon]] = []
+        for boundary in poly.iter():
+            kind = _tag(boundary)
+            if kind not in ("outerBoundaryIs", "innerBoundaryIs"):
+                continue
+            for node in boundary.iter():
+                if _tag(node) == "coordinates" and node.text:
+                    (outer if kind == "outerBoundaryIs" else holes).append(_kml_ring(node))
+        if not outer:  # no boundary wrappers: take the first coordinates element
+            for node in poly.iter():
+                if _tag(node) == "coordinates" and node.text:
+                    outer.append(_kml_ring(node))
+                    break
+        if outer:
+            polygons.append([outer[0]] + holes)
+    return polygons
 
 
-def load_polygon(path: str) -> list[LatLon]:
-    """First Polygon found in a GeoJSON or KML file, as (lat, lon) vertices."""
-    if path.lower().endswith(".kml"):
-        return _load_kml(path)
+def _geojson_polygons(path: str) -> list[list[list[LatLon]]]:
     with open(path) as fh:
         obj = json.load(fh)
     if obj.get("type") == "FeatureCollection":
@@ -48,24 +67,51 @@ def load_polygon(path: str) -> list[LatLon]:
         geoms = [obj.get("geometry") or {}]
     else:
         geoms = [obj]
-    for g in geoms:
-        if g.get("type") == "Polygon":
-            return [(lat, lon) for lon, lat in g["coordinates"][0]]
-    raise ValueError("no Polygon found in the GeoJSON file")
+    return [
+        [[(lat, lon) for lon, lat in ring] for ring in g["coordinates"]]
+        for g in geoms
+        if g.get("type") == "Polygon"
+    ]
+
+
+def load_polygons(path: str) -> list[tuple[list[LatLon], list[list[LatLon]]]]:
+    """Every Polygon in a GeoJSON or KML file as (outer ring, [hole rings]), in (lat, lon)."""
+    kind = "KML" if path.lower().endswith(".kml") else "GeoJSON"
+    rings = _kml_polygons(path) if kind == "KML" else _geojson_polygons(path)
+    if not rings:
+        raise ValueError(f"no Polygon found in the {kind} file")
+    return [(r[0], r[1:]) for r in rings]
+
+
+def load_area(path: str) -> tuple[list[LatLon], list[list[LatLon]]]:
+    """The first Polygon of a file: its outer ring and its holes (keep-out zones)."""
+    return load_polygons(path)[0]
+
+
+def load_polygon(path: str) -> list[LatLon]:
+    """Outer ring of the first Polygon found in a GeoJSON or KML file, as (lat, lon) vertices."""
+    return load_area(path)[0]
+
+
+def load_keepouts(paths: list[str]) -> list[list[LatLon]]:
+    """Every Polygon in each file, taken as a keep-out zone."""
+    return [outer for path in paths for outer, _ in load_polygons(path)]
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
-    area = load_polygon(args.area)
+    area, holes = load_area(args.area)
+    holes = holes + load_keepouts(args.keepout or [])
     m = plan_survey(
         area, args.altitude, args.speed, args.side_overlap, args.heading,
         args.sensor_width, args.focal_length, args.endurance_min, args.reserve,
+        holes=holes, keepout_buffer_m=args.keepout_buffer,
     )
     if args.geojson_out:
         with open(args.geojson_out, "w") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
     sorties = None
     if m.usable_endurance_s is not None:
-        sorties = split_sorties(m.waypoints, m.speed_ms, m.usable_endurance_s)
+        sorties = sorties_for(m)
     if args.svg_out:
         Path(args.svg_out).write_text(to_svg(m, area, sorties))
     if args.plan_out:
@@ -95,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--focal-length", type=float, default=8.8, help="focal length in mm")
     s.add_argument("--endurance-min", type=float, help="battery endurance in minutes")
     s.add_argument("--reserve", type=float, default=0.25, help="battery reserve fraction")
+    s.add_argument("--keepout", action="append", metavar="FILE",
+                   help="GeoJSON/KML whose polygons are keep-out zones (repeatable); holes in the "
+                        "area file are used too")
+    s.add_argument("--keepout-buffer", type=float, default=5.0,
+                   help="safety margin around keep-out zones in metres (default 5)")
     s.add_argument("--geojson-out", help="write area and path as GeoJSON")
     s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")

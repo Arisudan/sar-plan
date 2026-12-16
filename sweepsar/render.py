@@ -87,13 +87,23 @@ def to_svg(
     out.append(f'<polygon points="{fmt(poly)}" fill="#2dd4bf" fill-opacity="0.10" '
                f'stroke="#5eead4" stroke-width="2.5" stroke-linejoin="round"/>')
 
-    home = px(paths[0][0])
+    for ring, grown in zip(plan.holes, plan.holes_buffered):
+        out.append(f'<polygon points="{fmt([frame.to_xy(*p) for p in grown])}" fill="none" '
+                   f'stroke="#fb7185" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.8"/>')
+        out.append(f'<polygon points="{fmt([frame.to_xy(*p) for p in ring])}" fill="#fb7185" '
+                   f'fill-opacity="0.22" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/>')
+
     for i, path in enumerate(paths):
         colour = PALETTE[i % len(PALETTE)]
         if len(paths) > 1:  # transit from the launch point to this sortie's first line
-            sx, sy = px(path[0])
-            out.append(f'<line x1="{home[0]:.1f}" y1="{home[1]:.1f}" x2="{sx:.1f}" y2="{sy:.1f}" '
-                       f'stroke="{colour}" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.7"/>')
+            hop = plan.router(groups[0][0], groups[i][0]) if plan.router else [groups[0][0], groups[i][0]]
+            dash = f'stroke="{colour}" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.7"'
+            if len(hop) == 2:
+                (x1, y1), (x2, y2) = (px(frame.to_xy(*p)) for p in hop)
+                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" {dash}/>')
+            else:  # routed around a keep-out zone
+                out.append(f'<path d="M{fmt([frame.to_xy(*p) for p in hop]).replace(" ", " L")}" '
+                           f'fill="none" {dash}/>')
         out.append(f'<polyline points="{fmt(path)}" fill="none" stroke="{colour}" stroke-width="2.4" '
                    f'stroke-linecap="round" stroke-linejoin="round"/>')
 

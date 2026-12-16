@@ -7,13 +7,13 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .cli import load_polygon
+from .cli import load_area
 from .export import to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import MissionPlan, plan_survey
 from .render import to_svg
 from .report import format_summary
-from .sorties import Sortie, split_sorties
+from .sorties import Sortie, sorties_for
 
 
 @dataclass
@@ -26,23 +26,42 @@ class Params:
     focal_length_mm: float = 8.8
     endurance_min: float | None = None
     reserve_fraction: float = 0.25
+    keepout_buffer_m: float = 5.0
 
 
 class PlannerModel:
     def __init__(self) -> None:
         self.area: list[LatLon] = []
+        self.holes: list[list[LatLon]] = []  # keep-out zones
         self.params = Params()
         self.plan: MissionPlan | None = None
         self.sorties: list[Sortie] | None = None
         self.error: str | None = None
 
     def load_area(self, path: str) -> None:
-        self.set_area(load_polygon(path))
+        outer, holes = load_area(path)
+        self.set_area(outer)
+        for h in holes:
+            self.add_keepout(h)
 
     def set_area(self, points: list[LatLon]) -> None:
+        """Replace the search area. Keep-out zones belong to the old area, so they are dropped."""
         if len(points) > 1 and points[0] == points[-1]:
             points = points[:-1]
         self.area = list(points)
+        self.holes = []
+        self.plan = self.sorties = None
+
+    def add_keepout(self, points: list[LatLon]) -> None:
+        if len(points) > 1 and points[0] == points[-1]:
+            points = points[:-1]
+        if len(points) < 3:
+            raise ValueError("a keep-out zone needs at least 3 corners")
+        self.holes.append(list(points))
+        self.plan = self.sorties = None
+
+    def clear_keepouts(self) -> None:
+        self.holes = []
         self.plan = self.sorties = None
 
     def compute(self) -> bool:
@@ -54,11 +73,10 @@ class PlannerModel:
             self.plan = plan_survey(
                 self.area, p.altitude_m, p.speed_ms, p.side_overlap, p.heading_deg,
                 p.sensor_width_mm, p.focal_length_mm, p.endurance_min, p.reserve_fraction,
+                holes=self.holes, keepout_buffer_m=p.keepout_buffer_m,
             )
             if self.plan.usable_endurance_s is not None:
-                self.sorties = split_sorties(
-                    self.plan.waypoints, self.plan.speed_ms, self.plan.usable_endurance_s
-                )
+                self.sorties = sorties_for(self.plan)
         except ValueError as exc:
             self.plan = self.sorties = None
             self.error = str(exc)

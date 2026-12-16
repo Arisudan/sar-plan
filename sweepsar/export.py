@@ -10,15 +10,19 @@ MAV_FRAME_GLOBAL_RELATIVE_ALT = 3
 
 
 def to_geojson(plan: MissionPlan, area: list[LatLon]) -> dict:
-    """FeatureCollection with the search area (Polygon) and the flight path (LineString)."""
-    ring = [[lon, lat] for lat, lon in area]
-    if ring[0] != ring[-1]:
-        ring.append(ring[0])
+    """FeatureCollection with the search area (Polygon, keep-out zones as inner rings) and the path."""
+    def closed(points: list[LatLon]) -> list[list[float]]:
+        ring = [[lon, lat] for lat, lon in points]
+        if ring[0] != ring[-1]:
+            ring.append(ring[0])
+        return ring
+
+    rings = [closed(area)] + [closed(h) for h in plan.holes]  # inner rings are keep-out zones
     return {
         "type": "FeatureCollection",
         "features": [
             {"type": "Feature", "properties": {"name": "search area", "area_m2": plan.area_m2},
-             "geometry": {"type": "Polygon", "coordinates": [ring]}},
+             "geometry": {"type": "Polygon", "coordinates": rings}},
             {"type": "Feature",
              "properties": {
                  "name": "flight path",

@@ -13,8 +13,23 @@ Python 3.9 or newer. There are no runtime dependencies.
 ## 1. Describe the search area
 
 Provide a polygon as **GeoJSON** (coordinates are `[longitude, latitude]`) or **KML**
-(for example drawn in Google Earth and exported). Only the first polygon in the file is used,
-and holes are ignored. See `examples/field.geojson` and `examples/field.kml`.
+(for example drawn in Google Earth and exported). Only the first polygon in the file is used.
+Holes in that polygon (GeoJSON inner rings, KML `innerBoundaryIs`) are **keep-out zones**; see below.
+See `examples/field.geojson` and `examples/field.kml`.
+
+### Keep-out zones
+
+Mark lakes, buildings, masts or no-fly areas so the plan never enters them:
+
+- as holes in the area polygon (`examples/field_with_keepouts.geojson` has a pond and a building), or
+- as separate files: `sweepsar plan area.geojson ... --keepout no-fly.geojson` (every polygon in each
+  file is a zone, repeatable), or
+- in the desktop app with **Draw keep-out**.
+
+Each zone is grown by a safety margin (`--keepout-buffer`, default 5 m) before planning. Flight lines
+stop at the margin, and transits between lines and to and from launch route around the zones.
+The reported area is net of the zones. For very concave zones the margin is approximate, so draw
+any extra clearance into the zone itself.
 
 ## 2. Plan
 
