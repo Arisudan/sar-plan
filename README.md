@@ -24,7 +24,7 @@ sarplan plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 
 ```text
 area:         4.00 ha
 flight lines: 8 (spacing 27.0 m, swath 90.0 m)
-path length:  1.78 km
+path length:  1.77 km
 flight time:  3.0 min (lower bound: no turns, climb or wind)
 battery:      OK (usable 15.0 min)
 ```
