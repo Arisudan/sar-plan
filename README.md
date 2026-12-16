@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="SweepSAR logo" width="120">
+<img src="https://raw.githubusercontent.com/Arisudan/sweepsar/main/assets/logo.png" alt="SweepSAR logo" width="120">
 
 # SweepSAR
 
@@ -10,17 +10,17 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 
 [![CI](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml/badge.svg)](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Arisudan/sweepsar)](https://github.com/Arisudan/sweepsar/releases)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://github.com/Arisudan/sweepsar/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/Arisudan/sweepsar/blob/main/LICENSE)
+[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](https://github.com/Arisudan/sweepsar/blob/main/pyproject.toml)
 
-<img src="docs/assets/preview.svg" alt="SweepSAR survey preview: a concave search area covered by flight lines, one colour per battery sortie, with start and end markers, scale bar and north arrow" width="820">
+<img src="https://raw.githubusercontent.com/Arisudan/sweepsar/main/docs/assets/preview.png" alt="SweepSAR survey preview: a concave search area covered by flight lines, one colour per battery sortie, with start and end markers, scale bar and north arrow" width="820">
 
 </div>
 
 > **Planning only.** SweepSAR never connects to, arms or controls a vehicle. Review every plan
 > yourself, respect local drone regulations, and fly only with qualified operators.
-> See [safety and limits](docs/safety-and-limits.md).
+> See [safety and limits](https://github.com/Arisudan/sweepsar/blob/main/docs/safety-and-limits.md).
 
 ## Contents
 
@@ -81,7 +81,7 @@ pip install .
 sweepsar-gui
 ```
 
-<img src="docs/assets/app.png" alt="The SweepSAR desktop app showing a flood-plain area covered by three colour-coded sorties, with the parameter panel and summary on the left" width="820">
+<img src="https://raw.githubusercontent.com/Arisudan/sweepsar/main/docs/assets/app.png" alt="The SweepSAR desktop app showing a flood-plain area covered by three colour-coded sorties, with the parameter panel and summary on the left" width="820">
 
 - **Open area** loads GeoJSON or KML, or **Draw area** lets you click the corners on a metre grid
   (set the canvas centre latitude and longitude first).
@@ -166,7 +166,7 @@ Tip: lines along the long side of the area usually mean fewer lines and fewer tu
 4. Path length and flight time from the waypoints; usable battery is `endurance x (1 - reserve)`.
 5. If it does not fit, group lines greedily into sorties, counting transit from and to launch.
 
-The full derivation is in [docs/how-it-works.md](docs/how-it-works.md).
+The full derivation is in [docs/how-it-works.md](https://github.com/Arisudan/sweepsar/blob/main/docs/how-it-works.md).
 
 ## Limitations
 
@@ -215,7 +215,7 @@ Contributions of every size are welcome, from typo fixes to new planner features
 - **Want a bigger challenge?** See [help wanted](https://github.com/Arisudan/sweepsar/labels/help%20wanted).
 - **Questions or ideas?** Start a [discussion](https://github.com/Arisudan/sweepsar/discussions).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
+Read [CONTRIBUTING.md](https://github.com/Arisudan/sweepsar/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/Arisudan/sweepsar/blob/main/CODE_OF_CONDUCT.md) first.
 
 ```bash
 pip install -e ".[dev]"
@@ -226,10 +226,10 @@ If SweepSAR is useful to you, a star helps other people find it.
 
 ## Documentation
 
-[User guide](docs/user-guide.md) · [How it works](docs/how-it-works.md) ·
-[Safety and limits](docs/safety-and-limits.md) · [Changelog](CHANGELOG.md) ·
-[Security policy](SECURITY.md)
+[User guide](https://github.com/Arisudan/sweepsar/blob/main/docs/user-guide.md) · [How it works](https://github.com/Arisudan/sweepsar/blob/main/docs/how-it-works.md) ·
+[Safety and limits](https://github.com/Arisudan/sweepsar/blob/main/docs/safety-and-limits.md) · [Changelog](https://github.com/Arisudan/sweepsar/blob/main/CHANGELOG.md) ·
+[Security policy](https://github.com/Arisudan/sweepsar/blob/main/SECURITY.md)
 
 ## License
 
-[MIT](LICENSE) © 2026 Arisudan
+[MIT](https://github.com/Arisudan/sweepsar/blob/main/LICENSE) © 2026 Arisudan
