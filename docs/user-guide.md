@@ -62,6 +62,14 @@ sweepsar plan area.geojson --altitude 60 --speed 10 --endurance-min 20 --turn-ti
 `--turn-time` is added for every turn between lines and `--flight-overhead` once per flight (takeoff, climb,
 descent, landing). The battery check and the sorties use the same totals. Wind is still not modelled.
 
+### Expanding-square search around a point
+
+`sweepsar square --center LAT,LON --radius METRES --altitude M --speed M/S` plans an expanding square that
+starts at the last known point and grows until it covers at least `2 x radius` on both axes. Camera, overlap,
+battery, allowance and output options work as for `plan`; `--heading` sets the direction of the first leg.
+The path is one flight starting at the datum, with no sorties, and it does not know about keep-out zones.
+Use it for a small, high-probability area first, then cover the wider area with `plan`.
+
 ## 3. Read the result
 
 ```text
