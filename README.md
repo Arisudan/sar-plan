@@ -139,7 +139,7 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--reserve` | Fraction of the battery held back | `0.25` |
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
 
-Tip: set `--heading` along the **long side** of the area to get fewer, longer lines and fewer turns.
+Tip: lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the total path can be longer. Try two or three headings and compare.
 
 ## Output formats
 
