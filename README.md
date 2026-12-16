@@ -1,67 +1,183 @@
-# sweepsar
+<div align="center">
 
-Search-and-rescue **survey planner**. Give it an area, get back a lawn-mower coverage path,
-a flight-time estimate and a plan file you can inspect in a ground-station app.
+# SweepSAR
 
-> **Planning only.** sweepsar never connects to, arms, or controls a vehicle. Review every
-> plan yourself, respect local drone regulations and fly only with qualified operators.
+**Plan search-and-rescue drone surveys in seconds, offline, with no dependencies.**
 
-## Why
+Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and files for your ground station.
 
-After floods, earthquakes or a missing-person report, teams often need an aerial survey of a
-defined area quickly. Working out flight-line spacing, path length and whether one battery is
-enough is tedious and easy to get wrong in the field. sweepsar does that arithmetic from a
-GeoJSON polygon, with no dependencies and no internet connection.
+[![CI](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml/badge.svg)](https://github.com/Arisudan/sweepsar/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Arisudan/sweepsar)](https://github.com/Arisudan/sweepsar/releases)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](pyproject.toml)
 
-## Usage
+<img src="docs/assets/preview.svg" alt="Survey preview: a concave search area covered by alternating flight lines, green start and red end markers" width="720">
+
+</div>
+
+> **Planning only.** SweepSAR never connects to, arms or controls a vehicle. Review every plan
+> yourself, respect local drone regulations, and fly only with qualified operators.
+> See [safety and limits](docs/safety-and-limits.md).
+
+## Contents
+
+- [Why SweepSAR](#why-sweepsar)
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Example](#example)
+- [Command reference](#command-reference)
+- [Output formats](#output-formats)
+- [How it works](#how-it-works)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [Project layout](#project-layout)
+- [Contributing](#contributing)
+- [Documentation](#documentation)
+- [License](#license)
+
+## Why SweepSAR
+
+After a flood, an earthquake or a missing-person report, teams need an aerial survey of a defined
+area quickly, often with poor connectivity. Working out flight-line spacing, path length and
+whether one battery is enough is tedious and easy to get wrong in the field.
+
+SweepSAR does that arithmetic from a GeoJSON or KML polygon, runs fully **offline**, and needs
+nothing but Python.
+
+## Features
+
+- **Coverage planning**: lawn-mower (boustrophedon) lines over any polygon, at any heading,
+  including concave areas.
+- **Camera-aware spacing**: swath width and line spacing from altitude, sensor, lens and overlap.
+- **Battery-aware**: path length, a lower-bound flight time and a battery check with a reserve.
+- **Sorties**: long surveys are split into battery-sized flights that each return to launch.
+- **Inputs**: GeoJSON and KML (for example drawn in Google Earth).
+- **Outputs**: GeoJSON, a minimal QGroundControl `.plan`, and an offline SVG preview.
+- **Zero dependencies**, Python 3.9+, fully tested and linted in CI.
+
+## Quick start
 
 ```bash
-pip install -e .
-sweepsar plan examples/field.geojson --altitude 60 --speed 10 --endurance-min 20 \
-    --geojson-out survey.geojson --plan-out survey.plan
+git clone https://github.com/Arisudan/sweepsar.git
+cd sweepsar
+pip install .
+sweepsar plan examples/field.geojson --altitude 60 --speed 10
+```
+
+## Example
+
+A fictional 22 ha flood-plain area, flown east-west at 80 m with a 10-minute battery:
+
+```bash
+sweepsar plan examples/flood_plain.geojson \
+    --altitude 80 --speed 9 --heading 90 --endurance-min 10 \
+    --svg-out survey.svg --geojson-out survey.geojson --plan-out survey.plan
 ```
 
 ```text
-area:         4.00 ha
-flight lines: 8 (spacing 27.0 m, swath 90.0 m)
-path length:  1.77 km
-flight time:  3.0 min (lower bound: no turns, climb or wind)
-battery:      OK (usable 15.0 min)
+area:         22.53 ha
+flight lines: 15 (spacing 36.0 m, swath 120.0 m)
+path length:  8.63 km
+flight time:  16.0 min (lower bound: no turns, climb or wind)
+battery:      DOES NOT FIT in one flight: see sorties below (usable 7.5 min)
+sorties:      3 (each returns to the first waypoint)
+  1: 7.3 min, 3.93 km
+  2: 7.4 min, 4.01 km
+  3: 6.1 min, 3.32 km
 ```
 
-- Camera defaults are a 1" sensor (13.2 mm) with an 8.8 mm lens. Override with `--sensor-width` and `--focal-length`.
-- `--heading` sets the flight-line direction (degrees clockwise from north); `--side-overlap` defaults to 0.7.
-- `--endurance-min` checks the flight against a battery, holding back `--reserve` (default 25 %).
-- The area can be a GeoJSON or KML file (e.g. exported from Google Earth).
-- If the survey does not fit one battery, the CLI lists the sorties needed. Each returns to the first
-  waypoint, and `--plan-out survey.plan` then writes `survey_1.plan`, `survey_2.plan`, and so on.
-- `--svg-out survey.svg` writes an offline preview (area, path, start/end, scale bar), no internet needed.
-- `survey.geojson` can be opened in any GIS or geojson.io. `survey.plan` is a minimal
-  QGroundControl plan that holds only the survey waypoints: add takeoff, return-to-launch and
-  failsafes yourself and check the plan in the ground station before any flight.
+Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `survey_2.plan` and
+`survey_3.plan`, one per sortie. The picture above is the generated `survey.svg`.
 
-## Documentation
+## Command reference
 
-See the [docs folder](docs/README.md): [user guide](docs/user-guide.md), [how it works](docs/how-it-works.md) and [safety and limits](docs/safety-and-limits.md).
+`sweepsar plan AREA [options]` where `AREA` is a GeoJSON or KML file containing a polygon.
 
-## Limits
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--altitude` | Flight altitude in metres (required) | none |
+| `--speed` | Ground speed in m/s (required) | none |
+| `--side-overlap` | Overlap between adjacent lines, 0 to under 1 | `0.7` |
+| `--heading` | Flight-line direction, degrees clockwise from north | `0` |
+| `--sensor-width`, `--focal-length` | Camera in mm | `13.2`, `8.8` |
+| `--endurance-min` | Battery endurance in minutes (enables battery check and sorties) | off |
+| `--reserve` | Fraction of the battery held back | `0.25` |
+| `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
 
-- Flight time is path length divided by speed: no turns, climb, wind or battery ageing.
-- Flat-terrain model: no terrain following or obstacle awareness.
-- The `.plan` export has not been tested against every QGroundControl version.
-- Planning only: no vehicle connection, arming or control.
+Tip: set `--heading` along the **long side** of the area to get fewer, longer lines and fewer turns.
+
+## Output formats
+
+| File | Contents | Use it with |
+| --- | --- | --- |
+| `.svg` | Area, path, start (green) and end (red) markers, scale bar | any browser, works offline |
+| `.geojson` | Area polygon and flight path | QGIS, geojson.io |
+| `.plan` | Survey waypoints at the chosen altitude | QGroundControl (add takeoff, return-to-launch and failsafes yourself) |
+
+## How it works
+
+1. Swath width from the pinhole camera model: `altitude x sensor_width / focal_length`.
+2. Line spacing: `swath x (1 - side_overlap)`.
+3. Rotate the polygon to the chosen heading, clip evenly spaced lines against its edges, and
+   alternate direction on successive lines.
+4. Path length and flight time from the waypoints; usable battery is `endurance x (1 - reserve)`.
+5. If it does not fit, group lines greedily into sorties, counting transit from and to launch.
+
+The full derivation is in [docs/how-it-works.md](docs/how-it-works.md).
+
+## Limitations
+
+- Flat terrain, constant altitude and speed, no wind. Flight time is a **lower bound**.
+- No terrain following, obstacle or airspace awareness.
+- On concave areas the path crosses outside the area between segments (visible in the picture).
+- Only side overlap is modelled, not overlap along the flight direction.
+- The `.plan` export is minimal and has not been validated against every QGroundControl version.
 
 ## Roadmap
 
-Terrain-aware altitude, smarter splitting of large areas into compact blocks, an interactive web map.
+- [ ] Terrain-aware altitude
+- [ ] Compact-block splitting of large areas into sorties
+- [ ] Interactive web map
+- [ ] Along-track overlap and camera trigger distance
+- [ ] Publish to PyPI
 
-## Development
+Ideas and bug reports are welcome in the [issues](https://github.com/Arisudan/sweepsar/issues).
+
+## Project layout
+
+```text
+sweepsar/
+  geo.py        distances, local metric frame, polygon area
+  planner.py    camera swath, line spacing, sweep-line generation
+  mission.py    survey summary: distance, time, battery check
+  sorties.py    split a survey into battery-sized sorties
+  export.py     GeoJSON and QGroundControl plan export
+  render.py     offline SVG preview
+  cli.py        the `sweepsar` command
+tests/          pytest suite (runs in CI on Python 3.9, 3.12 and 3.13)
+examples/       sample areas in GeoJSON and KML
+docs/           user guide, maths and safety notes
+```
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md), then pick an issue or open one first for anything large.
 
 ```bash
 pip install -e ".[dev]"
 ruff check . && pytest -q
 ```
 
-## Licence
+If SweepSAR is useful to you, a star helps other people find it.
 
-MIT
+## Documentation
+
+[User guide](docs/user-guide.md) · [How it works](docs/how-it-works.md) ·
+[Safety and limits](docs/safety-and-limits.md) · [Changelog](CHANGELOG.md) ·
+[Security policy](SECURITY.md)
+
+## License
+
+[MIT](LICENSE) © 2026 Arisudan
