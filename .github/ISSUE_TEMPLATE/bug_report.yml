@@ -1,0 +1,32 @@
+name: Bug report
+description: Something is wrong, for example a bad line count, distance or export.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command and input
+      description: The exact `sweepsar` command, plus a small GeoJSON/KML that reproduces it.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and Python
+      placeholder: "sweepsar 0.1.0, Python 3.12, Linux"
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This bug could make a plan unsafe to fly (wrong position, altitude or distance).
