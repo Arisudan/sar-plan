@@ -114,7 +114,17 @@ sudo apt install ./sweepsar_<version>_all.deb
 ```
 
 Then start **SweepSAR** from your applications menu, or run `sweepsar-gui`. You can also build the
-package yourself with `packaging/linux/build-deb.sh`. Only Linux is supported for now.
+package yourself with `packaging/linux/build-deb.sh`.
+
+### Platforms
+
+| | Linux | Windows | macOS |
+| --- | --- | --- | --- |
+| Command line | tested in CI | expected to work, **not tested** | expected to work, **not tested** |
+| Desktop app | tested in CI | **not tested** | **not tested** (mouse buttons and shortcuts differ) |
+| Installer | `.deb` | planned | planned |
+
+Windows and macOS support is planned. Track it with the [Windows](https://github.com/Arisudan/sweepsar/issues?q=is%3Aissue+is%3Aopen+label%3A%22platform%3A+windows%22) and [macOS](https://github.com/Arisudan/sweepsar/issues?q=is%3Aissue+is%3Aopen+label%3A%22platform%3A+macos%22) issues, and if you have either, [try it and report](https://github.com/Arisudan/sweepsar/issues/59).
 
 ## Example
 
@@ -209,7 +219,8 @@ The full derivation is in [docs/how-it-works.md](https://github.com/Arisudan/swe
 - [ ] Compact-block splitting of large areas into sorties
 - [ ] Interactive web map
 - [ ] Along-track overlap and camera trigger distance
-- [ ] Publish to PyPI
+- [x] Publish to PyPI
+- [ ] Windows and macOS: tests in CI, desktop app fixes, installers ([#54](https://github.com/Arisudan/sweepsar/issues/54), [#55](https://github.com/Arisudan/sweepsar/issues/55), [#56](https://github.com/Arisudan/sweepsar/issues/56), [#57](https://github.com/Arisudan/sweepsar/issues/57), [#58](https://github.com/Arisudan/sweepsar/issues/58))
 
 Ideas and bug reports are welcome in the [issues](https://github.com/Arisudan/sweepsar/issues).
 
