@@ -67,3 +67,22 @@ def test_one_sortie_writes_the_plain_plan_file(tmp_path, capsys):
           "--plan-out", str(plan)])
     assert "sorties:      1" in capsys.readouterr().out
     assert plan.exists()
+
+
+def test_kml_matches_geojson():
+    kml = str(Path(__file__).parent.parent / "examples" / "field.kml")
+    assert load_polygon(kml) == load_polygon(EXAMPLE)
+
+
+def test_kml_without_polygon_is_an_error(tmp_path, capsys):
+    f = tmp_path / "x.kml"
+    f.write_text('<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark/></kml>')
+    assert main(["plan", str(f), "--altitude", "60", "--speed", "10"]) == 2
+    assert "no Polygon" in capsys.readouterr().err
+
+
+def test_malformed_kml_is_an_error(tmp_path, capsys):
+    f = tmp_path / "bad.kml"
+    f.write_text("<kml><oops")
+    assert main(["plan", str(f), "--altitude", "60", "--speed", "10"]) == 2
+    assert "error:" in capsys.readouterr().err

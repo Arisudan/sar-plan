@@ -6,6 +6,7 @@ import argparse
 import dataclasses
 import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .export import to_geojson, to_qgc_plan
@@ -14,8 +15,29 @@ from .mission import plan_survey
 from .sorties import split_sorties
 
 
+def _load_kml(path: str) -> list[LatLon]:
+    """First Polygon in a KML file (trusted local files only), as (lat, lon) vertices."""
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as exc:
+        raise ValueError(f"invalid KML: {exc}") from exc
+    for poly in root.iter():
+        if poly.tag.rsplit("}", 1)[-1] != "Polygon":
+            continue
+        for node in poly.iter():
+            if node.tag.rsplit("}", 1)[-1] == "coordinates" and node.text:
+                pts = []
+                for tok in node.text.split():
+                    lon, lat = tok.split(",")[:2]
+                    pts.append((float(lat), float(lon)))
+                return pts
+    raise ValueError("no Polygon found in the KML file")
+
+
 def load_polygon(path: str) -> list[LatLon]:
-    """First Polygon found in a GeoJSON file, as (lat, lon) vertices."""
+    """First Polygon found in a GeoJSON or KML file, as (lat, lon) vertices."""
+    if path.lower().endswith(".kml"):
+        return _load_kml(path)
     with open(path) as fh:
         obj = json.load(fh)
     if obj.get("type") == "FeatureCollection":
@@ -76,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sarplan", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("plan", help="plan a lawn-mower survey of a GeoJSON polygon")
-    s.add_argument("area", help="GeoJSON file containing the search-area Polygon")
+    s.add_argument("area", help="GeoJSON or KML file containing the search-area Polygon")
     s.add_argument("--altitude", type=float, required=True, help="flight altitude in metres")
     s.add_argument("--speed", type=float, required=True, help="ground speed in m/s")
     s.add_argument("--side-overlap", type=float, default=0.7, help="side overlap 0-1 (default 0.7)")
