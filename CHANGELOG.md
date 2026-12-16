@@ -10,6 +10,8 @@ All notable changes are documented here. The format follows
 - Renamed the project, Python package and CLI from `sar-plan` / `sarplan` to `sweepsar`.
 
 ### Added
+- Linux desktop app `sweepsar-gui` (Tk, no extra dependencies): open or draw an area, plan, preview, export.
+- Original logo and a redesigned dark-theme SVG preview with one colour per sortie.
 - Contributing guide, code of conduct, security policy, issue and PR templates.
 
 ## [0.1.0] - 2026-12-16

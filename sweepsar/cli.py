@@ -13,6 +13,7 @@ from .export import to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
 from .render import to_svg
+from .report import format_summary
 from .sorties import split_sorties
 
 
@@ -53,19 +54,6 @@ def load_polygon(path: str) -> list[LatLon]:
     raise ValueError("no Polygon found in the GeoJSON file")
 
 
-def _text(m) -> str:
-    lines = [
-        f"area:         {m.area_m2 / 1e4:.2f} ha",
-        f"flight lines: {m.line_count} (spacing {m.spacing_m:.1f} m, swath {m.swath_m:.1f} m)",
-        f"path length:  {m.distance_m / 1000:.2f} km",
-        f"flight time:  {m.flight_time_s / 60:.1f} min (lower bound: no turns, climb or wind)",
-    ]
-    if m.fits_battery is not None:
-        verdict = "OK" if m.fits_battery else "DOES NOT FIT in one flight: see sorties below"
-        lines.append(f"battery:      {verdict} (usable {m.usable_endurance_s / 60:.1f} min)")
-    return "\n".join(lines)
-
-
 def cmd_plan(args: argparse.Namespace) -> int:
     area = load_polygon(args.area)
     m = plan_survey(
@@ -89,11 +77,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
                                            indent=2))
         else:
             out.write_text(json.dumps(to_qgc_plan(m), indent=2))
-    print(_text(m))
-    if sorties:
-        print(f"sorties:      {len(sorties)} (each returns to the first waypoint)")
-        for i, so in enumerate(sorties, start=1):
-            print(f"  {i}: {so.flight_time_s / 60:.1f} min, {so.distance_m / 1000:.2f} km")
+    print(format_summary(m, sorties))
     return 0
 
 
