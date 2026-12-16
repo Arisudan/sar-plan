@@ -27,6 +27,8 @@ def split_sorties(
     usable_s: float,
     home: LatLon | None = None,
     route: Route | None = None,
+    turn_s: float = 0.0,
+    fixed_s: float = 0.0,
 ) -> list[Sortie]:
     """Greedily group flight lines (waypoint pairs) into sorties of at most `usable_s` seconds.
 
@@ -37,6 +39,9 @@ def split_sorties(
     `route(a, b)` optionally returns the points of a path from a to b that avoids keep-out
     zones (including a and b). Without it every transit is a straight line. The transits from and
     to `home` are counted in the time but, as before, are not part of the sortie's waypoints.
+
+    `turn_s` is added for every turn between two lines of a sortie and `fixed_s` once per sortie
+    (takeoff, climb, descent, landing). Both default to 0.
     """
     if speed_ms <= 0 or usable_s <= 0:
         raise ValueError("speed_ms and usable_s must be positive")
@@ -60,17 +65,19 @@ def split_sorties(
         pts = trace(group)
         return length(go(home, pts[0])) + length(go(pts[-1], home)) + length(pts)
 
+    def seconds(group: list[tuple[LatLon, LatLon]]) -> float:
+        return path_length(group) / speed_ms + (len(group) - 1) * turn_s + fixed_s
+
     sorties: list[Sortie] = []
     current: list[tuple[LatLon, LatLon]] = []
 
     def close(group: list[tuple[LatLon, LatLon]]) -> None:
-        d = path_length(group)
-        sorties.append(Sortie(trace(group), d, d / speed_ms))
+        sorties.append(Sortie(trace(group), path_length(group), seconds(group)))
 
     for line in lines:
-        if path_length([line]) / speed_ms > usable_s:
+        if seconds([line]) > usable_s:
             raise ValueError("a single flight line plus the return trip exceeds the battery")
-        if current and path_length(current + [line]) / speed_ms > usable_s:
+        if current and seconds(current + [line]) > usable_s:
             close(current)
             current = []
         current.append(line)
@@ -83,5 +90,6 @@ def sorties_for(plan) -> list[Sortie]:
     if plan.usable_endurance_s is None:
         raise ValueError("the plan has no battery endurance")
     return split_sorties(
-        plan.line_points or plan.waypoints, plan.speed_ms, plan.usable_endurance_s, route=plan.router
+        plan.line_points or plan.waypoints, plan.speed_ms, plan.usable_endurance_s,
+        route=plan.router, turn_s=plan.turn_time_s, fixed_s=plan.fixed_time_s,
     )

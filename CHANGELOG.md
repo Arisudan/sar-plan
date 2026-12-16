@@ -12,8 +12,11 @@ All notable changes are documented here. The format follows
   and transits between lines and to and from launch route around them.
 - Desktop app: **Draw keep-out**, a keep-out margin field, and zones drawn with their margin.
 - `examples/field_with_keepouts.geojson`.
+- Optional time allowances: `--turn-time` (per turn) and `--flight-overhead` (per flight). The battery check and sorties use them; both default to 0.
+- Desktop app: light/dark theme (View menu, Ctrl+T) and a pre-flight checklist before exporting a `.plan`.
 
 ### Changed
+- Desktop app: results panel moved under the map and parameters laid out in two columns, so the summary stays visible on small screens.
 - With keep-out zones, flight direction alternates per scan line so the path does not hop back across the area.
 - The reported area is net of keep-out zones.
 

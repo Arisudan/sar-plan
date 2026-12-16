@@ -32,6 +32,11 @@ class MissionPlan:
     line_points: list[LatLon] = field(default_factory=list)
     router: Callable[[LatLon, LatLon], list[LatLon]] | None = field(
         default=None, repr=False, compare=False)
+    # Optional time allowances (0 = the plain lower bound): per turn between flight lines and per
+    # flight for takeoff, climb, descent and landing.
+    turn_time_s: float = 0.0
+    fixed_time_s: float = 0.0
+    turns: int = 0
 
 
 def plan_survey(
@@ -46,11 +51,15 @@ def plan_survey(
     reserve_fraction: float = 0.25,
     holes: list[list[LatLon]] | None = None,
     keepout_buffer_m: float = 5.0,
+    turn_time_s: float = 0.0,
+    fixed_time_s: float = 0.0,
 ) -> MissionPlan:
     """Plan a lawn-mower survey of `polygon` (lat, lon vertices).
 
     Flight time is path length / speed: it ignores climb, turns, wind and acceleration, so
-    treat it as a lower bound. If `endurance_min` is given, `reserve_fraction` of it is held back.
+    treat it as a lower bound. For a more realistic estimate add `turn_time_s` (seconds lost in
+    each turn between lines) and `fixed_time_s` (seconds per flight for takeoff, climb, descent and
+    landing). Both default to 0 and wind is never modelled. If `endurance_min` is given, `reserve_fraction` of it is held back.
 
     `holes` are keep-out zones (lat, lon rings): no flight line or detour enters one, and each is
     grown by `keepout_buffer_m` first. Zones are expected to be simple (non-self-intersecting)
@@ -58,6 +67,8 @@ def plan_survey(
     """
     if speed_ms <= 0:
         raise ValueError("speed_ms must be positive")
+    if turn_time_s < 0 or fixed_time_s < 0:
+        raise ValueError("turn_time_s and fixed_time_s must not be negative")
     if keepout_buffer_m < 0:
         raise ValueError("keepout_buffer_m must not be negative")
     if not 0 <= reserve_fraction < 1:
@@ -95,7 +106,8 @@ def plan_survey(
         path.extend(hop[1:-1])
         path.extend(seg)
     distance = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
-    flight_time = distance / speed_ms
+    turns = len(segments) - 1
+    flight_time = distance / speed_ms + turns * turn_time_s + fixed_time_s
 
     router = None
     if grown:
@@ -122,4 +134,7 @@ def plan_survey(
         holes_buffered=[[frame.to_latlon(*p) for p in g] for g in grown],
         line_points=[frame.to_latlon(*pt) for pt in line_points],
         router=router,
+        turn_time_s=turn_time_s,
+        fixed_time_s=fixed_time_s,
+        turns=turns,
     )
