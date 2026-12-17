@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Example areas: `examples/triangle.geojson`, `examples/l_shaped_field.geojson`, and `examples/field_with_keepout.kml` (`innerBoundaryIs` hole).
 - Screen-reader title and survey summary description for SVG previews.
 
 ## [0.4.0] - 2026-12-17
