@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows
 
 ### Added
 - Screen-reader title and survey summary description for SVG previews.
+- Optional pre-commit hooks for Ruff and whitespace checks.
 
 ## [0.4.0] - 2026-12-17
 

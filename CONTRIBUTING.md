@@ -47,6 +47,12 @@ ruff check . && xvfb-run -a pytest -q   # xvfb is only needed for the desktop-ap
 
 Python 3.9 or newer is supported, so avoid syntax newer than 3.9 at runtime.
 
+## Optional: pre-commit
+
+After installing the development dependencies, run `pre-commit install` to run Ruff and
+whitespace checks automatically before each commit. To run the hooks across the whole
+repository, use `pre-commit run --all-files`.
+
 ## Making a change
 
 1. Branch from `main`: `git checkout -b feat/short-description`.
