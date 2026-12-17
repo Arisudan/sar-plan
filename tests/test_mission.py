@@ -35,6 +35,12 @@ def test_battery_check():
     assert plan_survey(square(), 60, 10, endurance_min=10).fits_battery is True
 
 
+@pytest.mark.parametrize("endurance_min", [0, -3])
+def test_rejects_non_positive_endurance(endurance_min):
+    with pytest.raises(ValueError, match="^endurance_min must be positive$"):
+        plan_survey(square(), 60, 10, endurance_min=endurance_min)
+
+
 def test_higher_altitude_needs_fewer_lines():
     low = plan_survey(square(), 30, 10)
     high = plan_survey(square(), 90, 10)

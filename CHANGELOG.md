@@ -9,6 +9,9 @@ All notable changes are documented here. The format follows
 ### Added
 - Screen-reader title and survey summary description for SVG previews.
 
+### Fixed
+- `sweepsar plan` reports non-positive endurance as an `endurance_min` error.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
