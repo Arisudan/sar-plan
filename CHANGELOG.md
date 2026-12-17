@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Screen-reader title and survey summary description for SVG previews.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

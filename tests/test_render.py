@@ -18,6 +18,16 @@ def test_svg_is_valid_xml_with_expected_shapes():
     root = ET.fromstring(to_svg(plan, area))
     ns = "{http://www.w3.org/2000/svg}"
     assert root.tag == ns + "svg"
+    assert root.get("role") == "img"
+    assert root.get("aria-labelledby") == "svg-title svg-desc"
+    assert root.find(ns + "title").get("id") == "svg-title"
+    assert root.find(ns + "title").text == "SweepSAR survey preview"
+    desc = root.find(ns + "desc")
+    assert desc.get("id") == "svg-desc"
+    assert desc.text == (
+        f"Survey of {plan.area_m2 / 10_000:.2f} ha: {plan.line_count} flight lines, "
+        f"{plan.distance_m / 1000:.2f} km, {plan.flight_time_s / 60:.1f} min, 1 sortie."
+    )
     assert len(root.findall(ns + "polygon")) == 1
     assert len(root.findall(ns + "polyline")) == 1
     assert len(root.findall(ns + "circle")) == 2
