@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 - README platform table and Windows/macOS roadmap items.
 - Published on PyPI: `pip install sweepsar` (since 0.3.1).
@@ -57,7 +59,8 @@ All notable changes are documented here. The format follows
 - Export to GeoJSON, a minimal QGroundControl `.plan` (waypoints only) and an offline SVG preview.
 - `docs/` with a user guide, the maths and safety notes.
 
-[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Arisudan/sweepsar/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Arisudan/sweepsar/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Arisudan/sweepsar/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Arisudan/sweepsar/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Arisudan/sweepsar/compare/v0.1.0...v0.2.0
