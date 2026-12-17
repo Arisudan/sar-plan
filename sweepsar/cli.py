@@ -40,7 +40,7 @@ def _kml_polygons(path: str) -> list[list[list[LatLon]]]:
     for poly in root.iter():
         if _tag(poly) != "Polygon":
             continue
-        outer: list[LatLon] = []
+        outer: list[list[LatLon]] = []
         holes: list[list[LatLon]] = []
         for boundary in poly.iter():
             kind = _tag(boundary)
@@ -48,7 +48,10 @@ def _kml_polygons(path: str) -> list[list[list[LatLon]]]:
                 continue
             for node in boundary.iter():
                 if _tag(node) == "coordinates" and node.text:
-                    (outer if kind == "outerBoundaryIs" else holes).append(_kml_ring(node))
+                    if kind == "outerBoundaryIs":
+                        outer.append(_kml_ring(node))
+                    else:
+                        holes.append(_kml_ring(node))
         if not outer:  # no boundary wrappers: take the first coordinates element
             for node in poly.iter():
                 if _tag(node) == "coordinates" and node.text:

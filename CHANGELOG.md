@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Typing: ship `sweepsar/py.typed` (PEP 561) and run `mypy sweepsar` in CI on Python 3.12 and 3.13.
 - Screen-reader title and survey summary description for SVG previews.
 
 ## [0.4.0] - 2026-12-17

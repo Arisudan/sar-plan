@@ -28,7 +28,7 @@ Issues = "https://github.com/Arisudan/sweepsar/issues"
 Changelog = "https://github.com/Arisudan/sweepsar/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.5"]
+dev = ["pytest>=7", "ruff>=0.5", "mypy>=1.10"]
 
 [project.scripts]
 sweepsar = "sweepsar.cli:main"
@@ -40,7 +40,12 @@ sweepsar-gui = "sweepsar.gui:main"
 packages = ["sweepsar"]
 
 [tool.setuptools.package-data]
-sweepsar = ["assets/*.png"]
+sweepsar = ["assets/*.png", "py.typed"]
+
+[tool.mypy]
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
