@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows
 
 ### Added
 - Screen-reader title and survey summary description for SVG previews.
+- `--csv-out FILE` exports waypoint indices, coordinates and altitude; sorties get numbered CSV files.
 
 ## [0.4.0] - 2026-12-17
 
