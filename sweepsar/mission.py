@@ -6,7 +6,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .geo import LatLon, LocalFrame, polygon_area_m2
+from .geo import LatLon, LocalFrame, is_simple, polygon_area_m2
 from .planner import covered_area_m2, swath_width_m, sweep_lines, track_spacing_m
 from .routing import detour, offset_vertices
 
@@ -81,6 +81,8 @@ def plan_survey(
     frame = LocalFrame((sum(p[0] for p in polygon) / len(polygon),
                         sum(p[1] for p in polygon) / len(polygon)))
     xy = [frame.to_xy(*p) for p in polygon]
+    if not is_simple(xy):
+        raise ValueError("the search area crosses itself")
 
     swath = swath_width_m(altitude_m, sensor_width_mm, focal_length_mm)
     spacing = track_spacing_m(swath, side_overlap)
@@ -92,6 +94,9 @@ def plan_survey(
             raise ValueError("a keep-out zone needs at least 3 vertices")
         rings.append(list(h))
     hole_xy = [[frame.to_xy(*p) for p in h] for h in rings]
+    for hxy in hole_xy:
+        if not is_simple(hxy):
+            raise ValueError("a keep-out zone crosses itself")
     grown = [offset_vertices(h, keepout_buffer_m) if keepout_buffer_m else h for h in hole_xy]
     segments = sweep_lines(xy, spacing, heading_deg, holes=grown)
 

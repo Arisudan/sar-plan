@@ -9,6 +9,9 @@ All notable changes are documented here. The format follows
 ### Added
 - Screen-reader title and survey summary description for SVG previews.
 
+### Fixed
+- Reject self-intersecting (bow-tie) search areas and keep-out zones before planning.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
