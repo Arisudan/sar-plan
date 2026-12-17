@@ -169,6 +169,7 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--keepout FILE` | GeoJSON/KML whose polygons are keep-out zones (repeatable); holes in the area file count too | none |
 | `--keepout-buffer` | Safety margin around keep-out zones, metres | `5` |
 | `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
+| `--json` | Print the summary as machine-readable JSON in SI units | off |
 
 Tip: lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the total path can be longer. Try two or three headings and compare.
 

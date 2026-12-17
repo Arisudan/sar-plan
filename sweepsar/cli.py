@@ -14,7 +14,7 @@ from .geo import LatLon
 from .mission import plan_survey
 from .patterns import bounding_polygon, plan_expanding_square
 from .render import to_svg
-from .report import format_summary
+from .report import format_summary, summary_dict
 from .sorties import sorties_for
 
 
@@ -125,7 +125,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
                                            indent=2))
         else:
             out.write_text(json.dumps(to_qgc_plan(m), indent=2))
-    print(format_summary(m, sorties))
+    if args.json_output:
+        print(json.dumps(summary_dict(m, sorties)))
+    else:
+        print(format_summary(m, sorties))
     return 0
 
 
@@ -184,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--geojson-out", help="write area and path as GeoJSON")
     s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")
+    s.add_argument("--json", dest="json_output", action="store_true",
+                   help="print the summary as machine-readable JSON")
     s.set_defaults(func=cmd_plan)
     q = sub.add_parser("square", help="expanding-square search around a last-known point")
     q.add_argument("--center", required=True, metavar="LAT,LON", help="datum: the last known point")
