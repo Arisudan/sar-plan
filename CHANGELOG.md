@@ -9,6 +9,9 @@ All notable changes are documented here. The format follows
 ### Added
 - Screen-reader title and survey summary description for SVG previews.
 
+### Fixed
+- Explicitly use UTF-8 encoding for reading GeoJSON inputs and writing GeoJSON, SVG, and QGroundControl `.plan` files.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
