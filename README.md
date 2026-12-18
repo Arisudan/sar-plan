@@ -27,6 +27,8 @@ Give it an area. Get a lawn-mower flight path, a battery-aware sortie plan and f
 > yourself, respect local drone regulations, and fly only with qualified operators.
 > See [safety and limits](https://github.com/Arisudan/sweepsar/blob/main/docs/safety-and-limits.md).
 
+If SweepSAR is useful to you, a [star on GitHub](https://github.com/Arisudan/sweepsar) helps other people find it. Contributions are welcome either way: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Contents
 
 - [Why SweepSAR](#why-sweepsar)

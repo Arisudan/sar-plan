@@ -3,6 +3,9 @@
 Thanks for helping. sweepsar is a small, dependency-free planner, and contributions of all sizes
 are welcome: bug reports, docs, tests, features.
 
+If you find sweepsar useful, a star on the repository helps others find it. It is entirely optional
+and never a condition for contributing.
+
 ## Ground rules
 
 - **Safety first.** sweepsar only plans. Changes must never add code that connects to, arms,
