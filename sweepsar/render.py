@@ -150,7 +150,7 @@ def to_svg(
     out.append(f'<text x="{pad + bar_px + 10:.1f}" y="{fy + 5}" fill="{MUTED}" font-size="13">'
                f'{_label(bar_m)}</text>')
     if sorties and len(sorties) > 1:
-        lx = width_px - pad
+        lx = float(width_px - pad)
         for i in reversed(range(len(sorties))):
             s = sorties[i]
             text = f"Sortie {i + 1}  {s.flight_time_s / 60:.1f} min"
