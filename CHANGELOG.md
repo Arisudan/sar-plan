@@ -9,6 +9,7 @@ All notable changes are documented here. The format follows
 ### Added
 - Example areas: `examples/triangle.geojson`, `examples/l_shaped_field.geojson`, and `examples/field_with_keepout.kml` (`innerBoundaryIs` hole).
 - Screen-reader title and survey summary description for SVG previews.
+- Optional pre-commit hooks for Ruff and whitespace checks.
 
 ### Fixed
 - Reject self-intersecting (bow-tie) search areas and keep-out zones before planning.
