@@ -9,6 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from . import __version__
 from .export import to_csv, to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
@@ -176,6 +177,7 @@ def cmd_square(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sweepsar", description=__doc__)
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("plan", help="plan a lawn-mower survey of a GeoJSON polygon")
     s.add_argument("area", help="GeoJSON or KML file containing the search-area Polygon")
