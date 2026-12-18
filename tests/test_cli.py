@@ -26,6 +26,23 @@ def test_plan_prints_summary_and_writes_files(tmp_path, capsys):
     assert json.loads(plan.read_text())["fileType"] == "Plan"
 
 
+def test_plan_json_output_with_exports(tmp_path, capsys):
+    gj, plan, svg = tmp_path / "o.geojson", tmp_path / "o.plan", tmp_path / "o.svg"
+    code = main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "20",
+                 "--json", "--geojson-out", str(gj), "--plan-out", str(plan), "--svg-out", str(svg)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    summary = json.loads(captured.out)
+    assert captured.err == ""
+    assert summary["line_count"] == 8
+    assert summary["fits_battery"] is True
+    assert summary["sorties"][0]["flight_time_s"] > 0
+    assert json.loads(gj.read_text())["type"] == "FeatureCollection"
+    assert json.loads(plan.read_text())["fileType"] == "Plan"
+    assert svg.read_text().startswith("<svg")
+
+
 def test_battery_warning(capsys):
     main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "2"])
     assert "DOES NOT FIT" in capsys.readouterr().out
