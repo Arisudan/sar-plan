@@ -65,7 +65,7 @@ nothing but Python.
 - **Sorties**: long surveys are split into battery-sized flights that each return to launch.
 - **Desktop app (Linux)**: open or draw an area, tune parameters, see the plan and export, all offline.
 - **Inputs**: GeoJSON and KML (for example drawn in Google Earth).
-- **Outputs**: GeoJSON, a minimal QGroundControl `.plan`, and an offline SVG preview.
+- **Outputs**: GeoJSON, waypoint CSV, a minimal QGroundControl `.plan`, and an offline SVG preview.
 - **Zero dependencies**, Python 3.9+, fully tested and linted in CI.
 
 ## Quick start
@@ -168,7 +168,7 @@ Because the survey does not fit one battery, SweepSAR writes `survey_1.plan`, `s
 | `--flight-overhead` | Seconds per flight for takeoff, climb, descent and landing | `0` |
 | `--keepout FILE` | GeoJSON/KML whose polygons are keep-out zones (repeatable); holes in the area file count too | none |
 | `--keepout-buffer` | Safety margin around keep-out zones, metres | `5` |
-| `--geojson-out`, `--plan-out`, `--svg-out` | Output files | off |
+| `--geojson-out`, `--plan-out`, `--csv-out`, `--svg-out` | Output files | off |
 | `--json` | Print the summary as machine-readable JSON in SI units | off |
 
 Tip: lines along the long side of the area usually mean fewer lines and fewer turns, but on concave shapes the total path can be longer. Try two or three headings and compare.
@@ -194,6 +194,7 @@ not split into sorties.
 | `.svg` | Area, path, start (green) and end (red) markers, scale bar | any browser, works offline |
 | `.geojson` | Area polygon and flight path | QGIS, geojson.io |
 | `.plan` | Survey waypoints at the chosen altitude | QGroundControl (add takeoff, return-to-launch and failsafes yourself) |
+| `.csv` | Waypoint index, latitude, longitude and altitude | spreadsheets and other tools |
 
 ## How it works
 

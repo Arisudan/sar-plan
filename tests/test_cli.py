@@ -86,6 +86,26 @@ def test_one_sortie_writes_the_plain_plan_file(tmp_path, capsys):
     assert plan.exists()
 
 
+def test_short_battery_splits_into_numbered_csv_files(tmp_path, capsys):
+    csv_out = tmp_path / "s.csv"
+    assert main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "2",
+                 "--csv-out", str(csv_out)]) == 0
+    files = sorted(tmp_path.glob("s_*.csv"))
+    assert "sorties:" in capsys.readouterr().out
+    assert len(files) > 1 and files[0].name == "s_1.csv"
+    assert not csv_out.exists()
+    rows = files[0].read_text().splitlines()
+    assert rows[0] == "index,lat,lon,altitude_m"
+    assert len(rows) > 1
+
+
+def test_square_writes_csv(tmp_path):
+    csv_out = tmp_path / "square.csv"
+    assert main(["square", "--center", "13,80", "--radius", "100", "--altitude", "60",
+                 "--speed", "10", "--csv-out", str(csv_out)]) == 0
+    assert csv_out.read_text().splitlines()[0] == "index,lat,lon,altitude_m"
+
+
 def test_kml_matches_geojson():
     kml = str(Path(__file__).parent.parent / "examples" / "field.kml")
     assert load_polygon(kml) == load_polygon(EXAMPLE)

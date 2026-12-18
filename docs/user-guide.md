@@ -15,13 +15,13 @@ Python 3.9 or newer. There are no runtime dependencies.
 Provide a polygon as **GeoJSON** (coordinates are `[longitude, latitude]`) or **KML**
 (for example drawn in Google Earth and exported). Only the first polygon in the file is used.
 Holes in that polygon (GeoJSON inner rings, KML `innerBoundaryIs`) are **keep-out zones**; see below.
-See `examples/field.geojson` and `examples/field.kml`.
+See `examples/field.geojson`, `examples/field.kml`, `examples/triangle.geojson`, and `examples/l_shaped_field.geojson`.
 
 ### Keep-out zones
 
 Mark lakes, buildings, masts or no-fly areas so the plan never enters them:
 
-- as holes in the area polygon (`examples/field_with_keepouts.geojson` has a pond and a building), or
+- as holes in the area polygon (`examples/field_with_keepouts.geojson` has a pond and a building, and `examples/field_with_keepout.kml` shows a KML `innerBoundaryIs` hole), or
 - as separate files: `sweepsar plan area.geojson ... --keepout no-fly.geojson` (every polygon in each
   file is a zone, repeatable), or
 - in the desktop app with **Draw keep-out**.
