@@ -8,7 +8,17 @@ All notable changes are documented here. The format follows
 
 ### Added
 - Typing: ship `sweepsar/py.typed` (PEP 561) and run `mypy sweepsar` in CI on Python 3.12 and 3.13.
+- `sweepsar plan --json` for machine-readable survey summaries in SI units.
+- Example areas: `examples/triangle.geojson`, `examples/l_shaped_field.geojson`, and `examples/field_with_keepout.kml` (`innerBoundaryIs` hole).
 - Screen-reader title and survey summary description for SVG previews.
+- `--csv-out FILE` exports waypoint indices, coordinates and altitude; sorties get numbered CSV files.
+- Optional pre-commit hooks for Ruff and whitespace checks.
+
+### Fixed
+- Reject self-intersecting (bow-tie) search areas and keep-out zones before planning.
+
+### Fixed
+- `sweepsar plan` reports non-positive endurance as an `endurance_min` error.
 
 ## [0.4.0] - 2026-12-17
 

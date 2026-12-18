@@ -6,6 +6,23 @@ from .mission import MissionPlan
 from .sorties import Sortie
 
 
+def summary_dict(m: MissionPlan, sorties: list[Sortie] | None = None) -> dict[str, object]:
+    return {
+        "area_m2": m.area_m2,
+        "line_count": m.line_count,
+        "spacing_m": m.spacing_m,
+        "swath_m": m.swath_m,
+        "distance_m": m.distance_m,
+        "flight_time_s": m.flight_time_s,
+        "fits_battery": m.fits_battery,
+        "keepout_zone_count": len(m.holes),
+        "sorties": [
+            {"flight_time_s": so.flight_time_s, "distance_m": so.distance_m}
+            for so in sorties or []
+        ],
+    }
+
+
 def _basis(m: MissionPlan) -> str:
     if m.turn_time_s or m.fixed_time_s:
         return f"includes {m.turns} turn(s) at {m.turn_time_s:g} s and {m.fixed_time_s:g} s per flight; no wind"
