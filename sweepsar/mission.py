@@ -67,6 +67,8 @@ def plan_survey(
     """
     if speed_ms <= 0:
         raise ValueError("speed_ms must be positive")
+    if endurance_min is not None and endurance_min <= 0:
+        raise ValueError("endurance_min must be positive")
     if turn_time_s < 0 or fixed_time_s < 0:
         raise ValueError("turn_time_s and fixed_time_s must not be negative")
     if keepout_buffer_m < 0:

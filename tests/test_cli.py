@@ -48,6 +48,13 @@ def test_battery_warning(capsys):
     assert "DOES NOT FIT" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("endurance_min", ["0", "-3"])
+def test_non_positive_endurance_is_reported(capsys, endurance_min):
+    assert main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min",
+                 endurance_min]) == 2
+    assert capsys.readouterr().err.strip() == "error: endurance_min must be positive"
+
+
 def test_missing_file_is_an_error(capsys):
     assert main(["plan", "nope.geojson", "--altitude", "60", "--speed", "10"]) == 2
     assert "error:" in capsys.readouterr().err
