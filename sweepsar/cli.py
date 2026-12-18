@@ -60,7 +60,7 @@ def _kml_polygons(path: str) -> list[list[list[LatLon]]]:
 
 
 def _geojson_polygons(path: str) -> list[list[list[LatLon]]]:
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         obj = json.load(fh)
     if obj.get("type") == "FeatureCollection":
         geoms = [f.get("geometry") or {} for f in obj.get("features", [])]
@@ -109,30 +109,30 @@ def cmd_plan(args: argparse.Namespace) -> int:
         turn_time_s=args.turn_time, fixed_time_s=args.flight_overhead,
     )
     if args.geojson_out:
-        with open(args.geojson_out, "w") as fh:
+        with open(args.geojson_out, "w", encoding="utf-8") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
     sorties = None
     if m.usable_endurance_s is not None:
         sorties = sorties_for(m)
     if args.svg_out:
-        Path(args.svg_out).write_text(to_svg(m, area, sorties))
+        Path(args.svg_out).write_text(to_svg(m, area, sorties), encoding="utf-8")
     if args.plan_out:
         out = Path(args.plan_out)
         if sorties and len(sorties) > 1:
             for i, so in enumerate(sorties, start=1):
                 part = out.with_name(f"{out.stem}_{i}{out.suffix}")
-                part.write_text(json.dumps(to_qgc_plan(dataclasses.replace(m, waypoints=so.waypoints)),
-                                           indent=2))
+                data = to_qgc_plan(dataclasses.replace(m, waypoints=so.waypoints))
+                part.write_text(json.dumps(data, indent=2), encoding="utf-8")
         else:
-            out.write_text(json.dumps(to_qgc_plan(m), indent=2))
+            out.write_text(json.dumps(to_qgc_plan(m), indent=2), encoding="utf-8")
     if args.csv_out:
         out = Path(args.csv_out)
         if sorties and len(sorties) > 1:
             for i, so in enumerate(sorties, start=1):
                 part = out.with_name(f"{out.stem}_{i}{out.suffix}")
-                part.write_text(to_csv(dataclasses.replace(m, waypoints=so.waypoints)))
+                part.write_text(to_csv(dataclasses.replace(m, waypoints=so.waypoints)), encoding="utf-8")
         else:
-            out.write_text(to_csv(m))
+            out.write_text(to_csv(m), encoding="utf-8")
     if args.json_output:
         print(json.dumps(summary_dict(m, sorties)))
     else:
@@ -158,14 +158,14 @@ def cmd_square(args: argparse.Namespace) -> int:
     )
     area = bounding_polygon(m)
     if args.geojson_out:
-        with open(args.geojson_out, "w") as fh:
+        with open(args.geojson_out, "w", encoding="utf-8") as fh:
             json.dump(to_geojson(m, area), fh, indent=2)
     if args.svg_out:
-        Path(args.svg_out).write_text(to_svg(m, area))
+        Path(args.svg_out).write_text(to_svg(m, area), encoding="utf-8")
     if args.plan_out:
-        Path(args.plan_out).write_text(json.dumps(to_qgc_plan(m), indent=2))
+        Path(args.plan_out).write_text(json.dumps(to_qgc_plan(m), indent=2), encoding="utf-8")
     if args.csv_out:
-        Path(args.csv_out).write_text(to_csv(m))
+        Path(args.csv_out).write_text(to_csv(m), encoding="utf-8")
     print(format_summary(m))
     print("pattern:      expanding square from the datum (first waypoint); get to the datum first")
     return 0

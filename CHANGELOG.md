@@ -19,6 +19,9 @@ All notable changes are documented here. The format follows
 ### Fixed
 - `sweepsar plan` reports non-positive endurance as an `endurance_min` error.
 
+### Fixed
+- Explicitly use UTF-8 encoding for reading GeoJSON inputs and writing GeoJSON, SVG, and QGroundControl `.plan` files.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
