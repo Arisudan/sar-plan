@@ -9,12 +9,12 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .export import to_geojson, to_qgc_plan
+from .export import to_csv, to_geojson, to_qgc_plan
 from .geo import LatLon
 from .mission import plan_survey
 from .patterns import bounding_polygon, plan_expanding_square
 from .render import to_svg
-from .report import format_summary
+from .report import format_summary, summary_dict
 from .sorties import sorties_for
 
 
@@ -125,7 +125,18 @@ def cmd_plan(args: argparse.Namespace) -> int:
                 part.write_text(json.dumps(data, indent=2), encoding="utf-8")
         else:
             out.write_text(json.dumps(to_qgc_plan(m), indent=2), encoding="utf-8")
-    print(format_summary(m, sorties))
+    if args.csv_out:
+        out = Path(args.csv_out)
+        if sorties and len(sorties) > 1:
+            for i, so in enumerate(sorties, start=1):
+                part = out.with_name(f"{out.stem}_{i}{out.suffix}")
+                part.write_text(to_csv(dataclasses.replace(m, waypoints=so.waypoints)), encoding="utf-8")
+        else:
+            out.write_text(to_csv(m), encoding="utf-8")
+    if args.json_output:
+        print(json.dumps(summary_dict(m, sorties)))
+    else:
+        print(format_summary(m, sorties))
     return 0
 
 
@@ -153,6 +164,8 @@ def cmd_square(args: argparse.Namespace) -> int:
         Path(args.svg_out).write_text(to_svg(m, area), encoding="utf-8")
     if args.plan_out:
         Path(args.plan_out).write_text(json.dumps(to_qgc_plan(m), indent=2), encoding="utf-8")
+    if args.csv_out:
+        Path(args.csv_out).write_text(to_csv(m), encoding="utf-8")
     print(format_summary(m))
     print("pattern:      expanding square from the datum (first waypoint); get to the datum first")
     return 0
@@ -184,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--geojson-out", help="write area and path as GeoJSON")
     s.add_argument("--svg-out", help="write an offline SVG preview of the survey")
     s.add_argument("--plan-out", help="write a QGroundControl .plan file")
+    s.add_argument("--json", dest="json_output", action="store_true",
+                   help="print the summary as machine-readable JSON")
+    s.add_argument("--csv-out", help="write waypoint coordinates and altitude as CSV")
     s.set_defaults(func=cmd_plan)
     q = sub.add_parser("square", help="expanding-square search around a last-known point")
     q.add_argument("--center", required=True, metavar="LAT,LON", help="datum: the last known point")
@@ -204,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--geojson-out", help="write area and path as GeoJSON")
     q.add_argument("--svg-out", help="write an offline SVG preview")
     q.add_argument("--plan-out", help="write a QGroundControl .plan file")
+    q.add_argument("--csv-out", help="write waypoint coordinates and altitude as CSV")
     q.set_defaults(func=cmd_square)
     args = p.parse_args(argv)
     try:

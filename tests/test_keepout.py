@@ -49,14 +49,14 @@ def test_kml_inner_boundaries(tmp_path):
 
 def test_keepout_files_every_polygon_is_a_zone(tmp_path):
     f = tmp_path / "zones.geojson"
-    sq = lambda x: [[x, 13.0], [x + 0.0002, 13.0], [x + 0.0002, 13.0002], [x, 13.0002], [x, 13.0]]
-    f.write_text(
-        json.dumps({"type": "FeatureCollection", "features": [
-            {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [sq(80.0)]}},
-            {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [sq(80.001)]}},
-        ]}),
-        encoding="utf-8",
-    )
+
+    def sq(x):
+        return [[x, 13.0], [x + 0.0002, 13.0], [x + 0.0002, 13.0002], [x, 13.0002], [x, 13.0]]
+
+    f.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [sq(80.0)]}},
+        {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [sq(80.001)]}},
+    ]}), encoding="utf-8")
     assert len(load_polygons(str(f))) == 2
     assert len(load_keepouts([str(f)])) == 2
 

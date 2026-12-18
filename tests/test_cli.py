@@ -26,9 +26,33 @@ def test_plan_prints_summary_and_writes_files(tmp_path, capsys):
     assert json.loads(plan.read_text(encoding="utf-8"))["fileType"] == "Plan"
 
 
+def test_plan_json_output_with_exports(tmp_path, capsys):
+    gj, plan, svg = tmp_path / "o.geojson", tmp_path / "o.plan", tmp_path / "o.svg"
+    code = main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "20",
+                 "--json", "--geojson-out", str(gj), "--plan-out", str(plan), "--svg-out", str(svg)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    summary = json.loads(captured.out)
+    assert captured.err == ""
+    assert summary["line_count"] == 8
+    assert summary["fits_battery"] is True
+    assert summary["sorties"][0]["flight_time_s"] > 0
+    assert json.loads(gj.read_text())["type"] == "FeatureCollection"
+    assert json.loads(plan.read_text())["fileType"] == "Plan"
+    assert svg.read_text().startswith("<svg")
+
+
 def test_battery_warning(capsys):
     main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "2"])
     assert "DOES NOT FIT" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("endurance_min", ["0", "-3"])
+def test_non_positive_endurance_is_reported(capsys, endurance_min):
+    assert main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min",
+                 endurance_min]) == 2
+    assert capsys.readouterr().err.strip() == "error: endurance_min must be positive"
 
 
 def test_missing_file_is_an_error(capsys):
@@ -67,6 +91,26 @@ def test_one_sortie_writes_the_plain_plan_file(tmp_path, capsys):
           "--plan-out", str(plan)])
     assert "sorties:      1" in capsys.readouterr().out
     assert plan.exists()
+
+
+def test_short_battery_splits_into_numbered_csv_files(tmp_path, capsys):
+    csv_out = tmp_path / "s.csv"
+    assert main(["plan", EXAMPLE, "--altitude", "60", "--speed", "10", "--endurance-min", "2",
+                 "--csv-out", str(csv_out)]) == 0
+    files = sorted(tmp_path.glob("s_*.csv"))
+    assert "sorties:" in capsys.readouterr().out
+    assert len(files) > 1 and files[0].name == "s_1.csv"
+    assert not csv_out.exists()
+    rows = files[0].read_text().splitlines()
+    assert rows[0] == "index,lat,lon,altitude_m"
+    assert len(rows) > 1
+
+
+def test_square_writes_csv(tmp_path):
+    csv_out = tmp_path / "square.csv"
+    assert main(["square", "--center", "13,80", "--radius", "100", "--altitude", "60",
+                 "--speed", "10", "--csv-out", str(csv_out)]) == 0
+    assert csv_out.read_text().splitlines()[0] == "index,lat,lon,altitude_m"
 
 
 def test_kml_matches_geojson():
