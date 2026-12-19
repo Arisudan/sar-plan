@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from sweepsar import __version__
 from sweepsar.cli import load_polygon, main
 
 EXAMPLE = str(Path(__file__).parent.parent / "examples" / "field.geojson")
@@ -65,6 +66,13 @@ def test_no_polygon_is_an_error(tmp_path, capsys):
     f.write_text(json.dumps({"type": "Point", "coordinates": [80.0, 13.0]}), encoding="utf-8")
     assert main(["plan", str(f), "--altitude", "60", "--speed", "10"]) == 2
     assert "no Polygon" in capsys.readouterr().err
+
+
+def test_version(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"sweepsar {__version__}"
 
 
 def test_subcommand_required():
